@@ -1,0 +1,14 @@
+.DS_Store
+.idea/
+.vscode/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+coverage/
+*.iml
+google-services.json
+*.jks
+*.keystore
+Yuyay_Informe.pdf
