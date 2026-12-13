@@ -1,6 +1,7 @@
 .DS_Store
 .idea/
-.vscode/
+.vscode/*
+!.vscode/settings.json
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
@@ -11,4 +12,3 @@ coverage/
 google-services.json
 *.jks
 *.keystore
-Yuyay_Informe.pdf

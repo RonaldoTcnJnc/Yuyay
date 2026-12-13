@@ -6,7 +6,7 @@ Yuyay es un asistente móvil de recordatorios de medicación para personas adult
 
 Las personas con tratamientos prolongados pueden olvidar dosis, confundir horarios o administrar varios medicamentos con frecuencias distintas. Los familiares cuidadores suelen enterarse de las omisiones tarde, mientras el personal de salud no dispone de un historial confiable de adherencia.
 
-En el contexto regional, el proyecto considera la envejecimiento poblacional, la alta prevalencia de comorbilidades, la brecha digital y las barreras de acceso a servicios de salud. La solución prioriza adultos mayores, familiares cuidadores y personal de salud de primer nivel.
+En el contexto regional, el proyecto considera el envejecimiento poblacional, la alta prevalencia de comorbilidades, la brecha digital y las barreras de acceso a servicios de salud. La solución prioriza adultos mayores, familiares cuidadores y personal de salud de primer nivel.
 
 ## Objetivo
 
@@ -47,7 +47,7 @@ Personal de salud o responsable del despliegue que valida el catálogo y consult
 
 ## Requerimientos principales
 
-- Android 8.0 o superior.
+- Android 8.0 o superior como plataforma principal; también se generaron scaffolds para Web, Linux y Windows.
 - Objetivos táctiles de al menos 48 dp y botón de confirmación de 72 dp.
 - Texto escalable hasta 1.5, contraste AA y compatibilidad con TalkBack.
 - Alarmas locales, persistencia SQLite y sincronización posterior.
@@ -59,19 +59,160 @@ Personal de salud o responsable del despliegue que valida el catálogo y consult
 
 ## Arquitectura
 
-El sistema utiliza:
+La arquitectura prevista es **MVVM organizada en tres capas**. En Android, la aplicación prioriza el almacenamiento local para que las pantallas, alarmas y confirmaciones sigan funcionando sin conexión. Los otros targets están habilitados en el scaffold; su paridad funcional y los servicios específicos de cada plataforma aún no están implementados ni validados.
 
-- **Cliente:** Flutter y Dart.
-- **Gestión de estado:** Riverpod.
-- **Patrón:** MVVM sobre tres capas: presentación, dominio y datos.
-- **Backend:** Firebase Authentication, Cloud Firestore, Cloud Functions y Firebase Cloud Messaging.
-- **Persistencia local:** SQLite mediante `sqflite`.
-- **Diseño:** Material 3 y rutas nombradas.
-- **Accesibilidad:** Semantics, texto escalable, contraste AA, voz y controles grandes.
-- **Internacionalización:** español y quechua, con contenido crítico validado por hablantes nativos.
-- **Prototipo:** Figma.
+```text
+Presentación (pantallas y ViewModels con Riverpod)
+                    |
+                    v
+Dominio (entidades, reglas de negocio y casos de uso)
+                    |
+                    v
+Datos (repositorios y fuentes locales/remotas)
+             |                  |
+             v                  v
+     SQLite + cola        Firebase SDK
+                                |
+                                v
+                 Authentication / Firestore
+                                |
+                                v
+             Cloud Functions -> Firebase Cloud Messaging
+```
 
-La persistencia local replica las entidades críticas y conserva una cola de operaciones pendientes. Cuando se recupera la conexión, las operaciones se aplican a Firestore en orden y se resuelven con identificadores únicos para evitar duplicados.
+- **Presentación:** pantallas accesibles y estado de UI; no accede directamente a Firebase ni a SQLite.
+- **Dominio:** entidades y casos de uso independientes de Flutter y Firebase; contiene reglas como calcular adherencia y cambiar el estado de una toma.
+- **Datos:** implementaciones de repositorios, base local SQLite, cola de sincronización y adaptadores de Firebase.
+- **Servicios del dispositivo:** alarmas y notificaciones locales, voz y conectividad.
+- **Backend:** Authentication gestiona identidad; Firestore almacena datos; Functions procesa eventos confiables; FCM entrega alertas al cuidador.
+
+Las escrituras se guardan primero en SQLite y se anotan en una cola con identificadores únicos. Al recuperar conectividad, la cola se procesa en orden; los identificadores permiten reintentar sin duplicar operaciones. La alerta al cuidador puede retrasarse mientras el dispositivo del paciente permanezca desconectado.
+
+## Estructura del repositorio
+
+Esta estructura ya está creada. Los módulos de `lib/` existen como carpetas base; todavía no implican que las funcionalidades estén implementadas.
+
+```text
+.
+├── android/                         # Proyecto nativo Android y permisos
+├── linux/                           # Runner de escritorio Linux
+├── windows/                         # Runner de escritorio Windows
+├── web/                              # Entrada y recursos de Web
+├── docs/
+│   ├── adr/                          # Decisiones de arquitectura
+│   └── diagramas/                    # Diagramas editables
+├── backend/
+│   └── functions/                    # Cloud Functions de Firebase
+├── integration_test/                 # Flujos de extremo a extremo
+├── lib/
+│   ├── core/
+│   │   ├── config/                   # Configuración de Firebase y entorno
+│   │   ├── routing/                  # Rutas nombradas y control de acceso
+│   │   ├── theme/                    # Tema Material 3 y accesibilidad
+│   │   └── l10n/                     # Recursos español/quechua
+│   ├── features/
+│   │   ├── auth/
+│   │   │   ├── data/
+│   │   │   ├── domain/
+│   │   │   └── presentation/
+│   │   ├── medicamentos/             # CRUD de medicamentos
+│   │   ├── tomas/                    # Alarmas, confirmación y adherencia
+│   │   ├── citas/                    # Citas y recordatorios
+│   │   ├── cuidador/                 # Vínculos, panel y alertas
+│   │   └── ajustes/                  # Texto, idioma, voz y privacidad
+│   ├── shared/
+│   │   ├── services/                 # Notificaciones, voz y conectividad
+│   │   └── widgets/                  # Componentes accesibles reutilizables
+│   └── main.dart
+├── test/
+│   ├── unit/                         # Casos de uso y reglas del dominio
+│   └── widget/                       # Pruebas de interfaz
+├── .github/workflows/                # Workflows de CI (pendientes de configurar)
+├── .vscode/settings.json             # Ocultar cachés y archivos generados en Explorer
+├── analysis_options.yaml              # Reglas del analizador Dart
+├── .gitignore
+├── README.md
+└── pubspec.yaml
+```
+
+Cada feature mantiene sus componentes de datos, dominio y presentación dentro de su módulo. Las pruebas deben seguir la misma separación para que sea fácil encontrar el test del componente correspondiente.
+
+## Tecnologías
+
+| Área | Tecnología prevista | Uso |
+|---|---|---|
+| Aplicación | Flutter (canal stable) y Dart 3 | Targets Android, Web, Linux y Windows con null safety |
+| Estado | `flutter_riverpod` | Estado predecible e inyección de dependencias |
+| Navegación | Rutas nombradas de Flutter | Navegación y protección de rutas por rol |
+| Backend | Firebase Authentication, Cloud Firestore | Cuentas, roles y datos remotos |
+| Funciones backend | Firebase Cloud Functions | Procesar omisiones y solicitar alertas confiables |
+| Push | Firebase Cloud Messaging (`firebase_messaging`) | Notificaciones al cuidador |
+| Persistencia local | SQLite (`sqflite`) | Medicamentos, tomas, citas y cola sin conexión |
+| Alarmas/notificaciones | `flutter_local_notifications` | Alarmas locales y recordatorios de citas |
+| Conectividad | `connectivity_plus` | Detectar cambios de red para sincronizar |
+| Voz | `flutter_tts` y audios pregrabados | Lectura en español y frases críticas en quechua |
+| Gráficos | `fl_chart` | Historial semanal de adherencia |
+| Idiomas | `flutter_localizations`, archivos ARB e `intl` | Interfaz en español y quechua |
+| Diseño | Material 3 y Figma | Sistema visual y prototipo navegable |
+| Calidad | `flutter_test`, GitHub Actions | Pruebas y análisis automatizado |
+
+Se instalarán versiones estables compatibles al crear el proyecto y se registrarán en `pubspec.lock`. Las dependencias finales deberán justificarse y probarse en el repositorio; esta lista describe el stack previsto, no dependencias ya configuradas.
+
+## Configuración inicial prevista
+
+### Herramientas de desarrollo
+
+- Flutter estable con Dart 3.
+- Android Studio y Android SDK para compilar y ejecutar en emuladores o dispositivos.
+- Git y una cuenta Firebase para el backend.
+- Ejecutar `flutter doctor -v` después de instalar Flutter y resolver los requisitos que reporte el entorno.
+
+El scaffold Flutter está inicializado para Android, Web, Linux y Windows. `lib/main.dart` contiene únicamente la aplicación base con Material 3; las funcionalidades y dependencias del producto todavía están pendientes. Ejecutar `flutter pub get` para resolver las dependencias actuales.
+
+### Android
+
+- `minSdk`: API 26 (Android 8.0), según el alcance aprobado.
+- Configurar el identificador de aplicación antes de registrar la app en Firebase.
+- Solicitar permiso de notificaciones en Android 13 o posterior (`POST_NOTIFICATIONS`).
+- Para alarmas exactas en Android 12 o posterior, revisar la elegibilidad y solicitar el permiso de alarmas exactas apropiado para la app; explicar al usuario por qué se requiere.
+- Declarar el permiso de reinicio del dispositivo (`RECEIVE_BOOT_COMPLETED`) si se reprograman alarmas tras reiniciar.
+- Probar alarmas y notificaciones en dispositivos físicos con diferentes versiones de Android y políticas de batería.
+
+### Web, Linux y Windows
+
+- **Web:** ejecutar y probar en Chrome; verificar diseño adaptable, navegación y compatibilidad de cada dependencia con Web.
+- **Linux:** compilar desde Linux con las herramientas de escritorio requeridas por Flutter (CMake, Ninja y bibliotecas GTK de desarrollo).
+- **Windows:** compilar desde Windows con Visual Studio y la carga de trabajo «Desktop development with C++». El runner se puede generar desde otros sistemas, pero el ejecutable Windows debe compilarse y probarse en Windows.
+- Alarmas exactas, reinicio del dispositivo y ciertas notificaciones son capacidades específicas de Android; no se consideran disponibles en Web o escritorio sin una implementación equivalente.
+- Generar las plataformas no equivale a certificar soporte funcional: cada target debe validarse antes de declararse listo.
+
+### Firebase
+
+1. Crear proyectos separados de desarrollo y producción.
+2. Registrar la aplicación Android usando el identificador de aplicación acordado.
+3. Habilitar Authentication y el método de acceso elegido; crear Firestore y aplicar reglas e índices.
+4. Configurar FCM para las alertas y Functions para procesar tomas omitidas. Cloud Functions puede requerir el plan Blaze; confirmar el costo antes de habilitarlo.
+5. Inicializar Firebase con FlutterFire CLI. La configuración cliente generada (por ejemplo, `firebase_options.dart`) no contiene claves privadas, pero debe revisarse y sus claves de API restringirse. El archivo `google-services.json` está excluido por `.gitignore`; no quitar esa exclusión sin acordar cómo se gestionará de forma segura en desarrollo y CI.
+6. Usar cuentas y datos sintéticos en desarrollo. Nunca versionar cuentas de servicio, claves privadas, almacenes de firma ni secretos del backend.
+
+La configuración cliente de Firebase identifica el proyecto, pero no sustituye las reglas de seguridad. Las claves deben restringirse y las reglas de Firestore deben comprobar identidad, propiedad del dato y vínculo activo de cuidador.
+
+### Calidad y flujo local
+
+Para verificar el scaffold y los cambios de Flutter, ejecutar:
+
+```bash
+flutter pub get
+dart format .
+flutter analyze
+flutter test
+```
+
+GitHub Actions ejecutará análisis y pruebas en los pull requests. Las pruebas que dependan de Firebase deberán usar Firebase Emulator Suite o dobles de prueba; no deben depender de datos reales de producción.
+
+### Archivos y secretos
+
+`Yuyay_Informe.pdf` se versiona como documentación del proyecto. `.gitignore` excluye archivos generados, configuración nativa sensible y almacenes de firma. Antes de cada publicación, comprobar que no se hayan agregado claves privadas, tokens, datos personales o archivos de firma. No usar secretos incrustados en la app cliente como sustituto de reglas de autorización en el servidor.
 
 ## Modelo de datos
 
@@ -108,7 +249,8 @@ La meta referencial del piloto es alcanzar al menos 80 % de adherencia.
 
 ### Incluido
 
-- Aplicación Android.
+- Aplicación Android como target funcional principal.
+- Scaffolds de Web, Linux y Windows; la paridad de funcionalidades entre targets queda pendiente de validación.
 - Gestión de medicamentos, horarios, tomas y citas.
 - Alarmas locales y lectura por voz.
 - Historial semanal.
@@ -205,7 +347,8 @@ Las mitigaciones incluyen pruebas tempranas en dispositivos físicos, backlog co
 
 Esta etapa corresponde a la propuesta técnica consolidada de las entregas E0, E1 y E2:
 
-- [ ] Implementación Flutter iniciada.
+- [x] Scaffold Flutter inicializado para Android, Web, Linux y Windows.
+- [ ] Funcionalidades del producto implementadas.
 - [ ] Backend Firebase configurado.
 - [ ] Prototipo navegable publicado.
 - [ ] Entrevistas y encuestas realizadas.
