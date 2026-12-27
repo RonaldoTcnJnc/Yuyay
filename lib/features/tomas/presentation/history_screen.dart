@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/page_header.dart';
-import '../data/demo_history_repository.dart';
 import '../domain/toma.dart';
 import 'history_view_model.dart';
 
@@ -20,9 +19,9 @@ const _secondary = Color(0xFF52677A);
 const _darkGreen = Color(0xFF0F6650); // contraste AA sobre greenLight
 
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({this.repository, this.now, super.key});
+  const HistoryScreen({required this.repository, this.now, super.key});
 
-  final HistoryRepository? repository;
+  final HistoryRepository repository;
   final DateTime? now;
 
   @override
@@ -36,10 +35,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   void initState() {
     super.initState();
     final now = widget.now ?? DateTime.now();
-    _model = HistoryViewModel(
-      repository: widget.repository ?? DemoHistoryRepository(now: now),
-      now: now,
-    )..load();
+    _model = HistoryViewModel(repository: widget.repository, now: now)..load();
   }
 
   @override
