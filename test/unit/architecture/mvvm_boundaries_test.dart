@@ -21,10 +21,7 @@ void main() {
 
   List<String> importsOf(File file) {
     final content = file.readAsStringSync();
-    return importPattern
-        .allMatches(content)
-        .map((m) => m.group(1)!)
-        .toList();
+    return [for (final m in importPattern.allMatches(content)) m.group(1)!];
   }
 
   test('domain no importa Flutter, Firebase, SQLite, data ni presentation', () {

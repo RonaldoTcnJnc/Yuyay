@@ -26,8 +26,9 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex;
+    final now = DateTime.now();
     _historyRepository =
-        widget.historyRepository ?? DemoHistoryRepository(now: DateTime.now());
+        widget.historyRepository ?? DemoHistoryRepository(now: now);
   }
 
   @override
@@ -38,9 +39,8 @@ class _MainShellState extends State<MainShell> {
       HistoryScreen(repository: _historyRepository),
       SettingsScreen(
         onLogout: () {
-          Navigator.of(
-            context,
-          ).pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+          final navigator = Navigator.of(context);
+          navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
         },
       ),
     ];
