@@ -2,26 +2,51 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/page_header.dart';
+import '../data/demo_history_repository.dart';
+import '../domain/toma.dart';
+import 'history_view_model.dart';
 
-class HistoryScreen extends StatelessWidget {
-  const HistoryScreen({
-    this.weekLabel = '',
-    this.adherencePercent = 0,
-    this.statusText = '',
-    this.barLabels = const [],
-    this.barValues = const [],
-    this.attentionText,
-    this.details = const [],
-    super.key,
-  });
+const _days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+const _fullDays = [
+  'Lunes',
+  'Martes',
+  'Miércoles',
+  'Jueves',
+  'Viernes',
+  'Sábado',
+  'Domingo',
+];
+const _secondary = Color(0xFF52677A);
+const _darkGreen = Color(0xFF0F6650); // contraste AA sobre greenLight
 
-  final String weekLabel;
-  final double adherencePercent;
-  final String statusText;
-  final List<String> barLabels;
-  final List<double> barValues;
-  final String? attentionText;
-  final List<HistoryItem> details;
+class HistoryScreen extends StatefulWidget {
+  const HistoryScreen({this.repository, this.now, super.key});
+
+  final HistoryRepository? repository;
+  final DateTime? now;
+
+  @override
+  State<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends State<HistoryScreen> {
+  late final HistoryViewModel _model;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = widget.now ?? DateTime.now();
+    _model = HistoryViewModel(
+      repository: widget.repository ?? DemoHistoryRepository(now: now),
+      now: now,
+    )..load();
+  }
+
+  @override
+  void dispose() {
+    _model.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,298 +54,337 @@ class HistoryScreen extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 470),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
-            children: [
-              const PageHeader(
-                eyebrow: 'TU PROGRESO',
-                title: 'Historial',
-                action: CircleAvatar(
-                  radius: 23,
-                  backgroundColor: Color(0xFFE9EFF5),
-                  child: Icon(
-                    Icons.calendar_month_outlined,
-                    color: AppColors.blue,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  const Icon(Icons.chevron_left, color: AppColors.blue),
-                  Expanded(
-                    child: Text(
-                      weekLabel,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.navy,
-                      ),
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right, color: AppColors.blue),
-                ],
-              ),
-              const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFE5E9ED)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Adherencia',
-                            style: TextStyle(
-                              fontSize: 17,
-                              color: Color(0xFF52677A),
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.greenLight,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Row(
-                            children: [
-                              Icon(
-                                Icons.check_circle_outline,
-                                size: 18,
-                                color: AppColors.green,
-                              ),
-                              SizedBox(width: 6),
-                              Text(
-                                'Muy bien',
-                                style: TextStyle(
-                                  color: AppColors.green,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${adherencePercent.toStringAsFixed(0)}%',
-                      style: const TextStyle(
-                        fontSize: 38,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.navy,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      height: 150,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: List.generate(
-                          barValues.length,
-                          (i) => Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Stack(
-                                alignment: Alignment.bottomCenter,
-                                children: [
-                                  Container(
-                                    width: 38,
-                                    height: 118,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF1F4F7),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                  ),
-                                  Container(
-                                    width: 38,
-                                    height: 118 * barValues[i],
-                                    decoration: BoxDecoration(
-                                      color: i == 3
-                                          ? AppColors.amber
-                                          : AppColors.blue,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                barLabels[i],
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.navy,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (attentionText != null) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 13,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.amberLight,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.warning_amber_rounded,
-                        color: AppColors.red,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          attentionText!,
-                          style: const TextStyle(
-                            color: AppColors.navy,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+          child: ListenableBuilder(
+            listenable: _model,
+            builder: (context, _) => ListView(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
+              children: [
+                const PageHeader(eyebrow: 'TU PROGRESO', title: 'Historial'),
                 const SizedBox(height: 18),
+                _weekSelector(),
+                const SizedBox(height: 12),
+                ..._content(),
               ],
-              const Text(
-                'Detalle de la semana',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
-                ),
-              ),
-              const SizedBox(height: 10),
-              ...details,
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.blueLight,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.bar_chart, color: AppColors.green),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Tendencia mensual'),
-                          Text(
-                            'Semanas con 60% o más: 3 de 4',
-                            style: TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  Widget _weekSelector() {
+    final start = _model.weekStart;
+    final end = DateTime(start.year, start.month, start.day + 6);
+    return Row(
+      children: [
+        IconButton(
+          tooltip: 'Semana anterior',
+          onPressed: () => _model.changeWeek(-1),
+          icon: const Icon(Icons.chevron_left, size: 32),
+        ),
+        Expanded(
+          child: Text(
+            '${start.day}/${start.month} al ${end.day}/${end.month}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: AppColors.navy,
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: 'Semana siguiente',
+          onPressed: _model.isCurrentWeek ? null : () => _model.changeWeek(1),
+          icon: const Icon(Icons.chevron_right, size: 32),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _content() {
+    if (_model.isLoading) {
+      return const [
+        Center(child: CircularProgressIndicator(semanticsLabel: 'Cargando')),
+      ];
+    }
+    if (_model.hasError) {
+      return [
+        const Text('No se pudo cargar el historial.'),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          onPressed: _model.load,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(56),
+          ),
+          child: const Text('Reintentar'),
+        ),
+      ];
+    }
+
+    final day = _model.selectedDay;
+    final details = day == null
+        ? _model.tomas.where(
+            (t) =>
+                t.status == TomaStatus.omitted ||
+                t.status == TomaStatus.deferred,
+          )
+        : _model.tomasOfDay(day);
+    final hasOmission = _model.tomas.any((t) => t.status == TomaStatus.omitted);
+
+    return [
+      _summaryCard(),
+      const SizedBox(height: 16),
+      if (_model.tomas.isEmpty)
+        const Text(
+          'No hay tomas registradas en esta semana.',
+          style: TextStyle(fontSize: 17, color: AppColors.navy),
+        )
+      else ...[
+        if (hasOmission) ...[
+          const _Notice(
+            icon: Icons.warning_amber_rounded,
+            color: AppColors.amberLight,
+            text: 'Hubo tomas omitidas. Coméntalo en tu consulta.',
+          ),
+          const SizedBox(height: 16),
+        ],
+        const Text(
+          'Detalle',
+          style: TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.w800,
+            color: AppColors.navy,
+          ),
+        ),
+        const SizedBox(height: 8),
+        _dayFilter(),
+        const SizedBox(height: 8),
+        if (details.isEmpty)
+          const Text('No hay tomas para mostrar.')
+        else
+          for (final toma in details) _TomaTile(toma: toma),
+      ],
+      const SizedBox(height: 12),
+      _Notice(
+        icon: Icons.bar_chart,
+        color: AppColors.blueLight,
+        text: 'Semanas con 80 % o más: ${_model.goodWeeks} de 4',
+      ),
+    ];
+  }
+
+  Widget _summaryCard() {
+    final adherence = _model.adherence;
+    final (label, icon, color, background) = switch (adherence) {
+      _ when _model.tomas.isEmpty => (
+        'Sin tomas',
+        Icons.info_outline,
+        AppColors.navy,
+        AppColors.blueLight,
+      ),
+      >= 80 => (
+        'Muy bien',
+        Icons.check_circle_outline,
+        _darkGreen,
+        AppColors.greenLight,
+      ),
+      _ => (
+        'Puedes mejorar',
+        Icons.warning_amber_rounded,
+        AppColors.navy,
+        AppColors.amberLight,
+      ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Adherencia',
+            style: TextStyle(fontSize: 17, color: _secondary),
+          ),
+          Text(
+            '${adherence.round()}%',
+            style: const TextStyle(
+              fontSize: 38,
+              fontWeight: FontWeight.w800,
+              color: AppColors.navy,
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 20, color: color),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: TextStyle(color: color, fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var weekday = 1; weekday <= 7; weekday++)
+                Expanded(child: _bar(weekday)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bar(int weekday) {
+    final tomas = _model.tomasOfDay(weekday);
+    final confirmed = tomas
+        .where((t) => t.status == TomaStatus.confirmed)
+        .length;
+    final omitted = tomas.where((t) => t.status == TomaStatus.omitted).length;
+    final ratio = tomas.isEmpty ? 0.0 : confirmed / tomas.length;
+
+    return Semantics(
+      label:
+          '${_fullDays[weekday - 1]}: $confirmed de ${tomas.length} '
+          'tomas confirmadas, $omitted omitidas',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 24,
+              child: omitted > 0
+                  ? const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 22,
+                      color: AppColors.red,
+                    )
+                  : null,
+            ),
+            Container(
+              height: 100,
+              alignment: Alignment.bottomCenter,
+              color: const Color(0xFFF1F4F7),
+              child: Container(
+                key: Key('bar-$weekday'),
+                // Un día con omisión siempre muestra algo de barra.
+                height: omitted > 0 && ratio == 0 ? 12 : 100 * ratio,
+                color: omitted > 0 ? AppColors.amber : AppColors.blue,
+              ),
+            ),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                _days[weekday - 1],
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.navy,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dayFilter() {
+    return Wrap(
+      spacing: 8,
+      children: [
+        ChoiceChip(
+          label: const Text('Omitidas y diferidas'),
+          selected: _model.selectedDay == null,
+          onSelected: (_) => _model.selectDay(null),
+        ),
+        for (var weekday = 1; weekday <= 7; weekday++)
+          ChoiceChip(
+            label: Text(_days[weekday - 1]),
+            selected: _model.selectedDay == weekday,
+            onSelected: (_) => _model.selectDay(weekday),
+          ),
+      ],
+    );
+  }
 }
 
-class HistoryItem extends StatelessWidget {
-  const HistoryItem({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBackground,
-    required this.title,
-    required this.subtitle,
-    this.extra,
-    super.key,
-  });
+class _Notice extends StatelessWidget {
+  const _Notice({required this.icon, required this.color, required this.text});
 
   final IconData icon;
-  final Color iconColor;
-  final Color iconBackground;
-  final String title;
-  final String subtitle;
-  final String? extra;
+  final Color color;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE3E8ED)),
+        color: color,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: iconBackground,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: iconColor),
-          ),
-          const SizedBox(width: 14),
+          Icon(icon, color: AppColors.navy),
+          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.navy,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: Color(0xFF52677A),
-                  ),
-                ),
-                if (extra != null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    extra!,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.navy,
-                    ),
-                  ),
-                ],
-              ],
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: AppColors.navy,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TomaTile extends StatelessWidget {
+  const _TomaTile({required this.toma});
+
+  final Toma toma;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, icon) = switch (toma.status) {
+      TomaStatus.confirmed => ('Confirmada', Icons.check_circle_outline),
+      TomaStatus.deferred => ('Diferida', Icons.schedule),
+      TomaStatus.omitted => ('Omitida', Icons.warning_amber_rounded),
+      TomaStatus.pending => ('Pendiente', Icons.hourglass_empty),
+    };
+    final at = toma.scheduledAt;
+    final time =
+        '${at.hour.toString().padLeft(2, '0')}:'
+        '${at.minute.toString().padLeft(2, '0')}';
+
+    return Card(
+      child: ListTile(
+        leading: Icon(icon, color: AppColors.blueDark),
+        title: Text(toma.medicine),
+        subtitle: Text('${_fullDays[at.weekday - 1]} $time · $label'),
       ),
     );
   }
