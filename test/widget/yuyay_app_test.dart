@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yuyay/core/routing/app_routes.dart';
+import 'package:yuyay/features/ajustes/presentation/settings_screen.dart';
+import 'package:yuyay/features/auth/presentation/login_screen.dart';
+import 'package:yuyay/features/medicamentos/presentation/add_medicine_screen.dart';
+import 'package:yuyay/features/medicamentos/presentation/medicines_screen.dart';
+import 'package:yuyay/features/tomas/presentation/history_screen.dart';
+import 'package:yuyay/features/tomas/presentation/home_screen.dart';
 import 'package:yuyay/main.dart';
 
 void main() {
@@ -15,5 +22,52 @@ void main() {
     await tester.pumpWidget(const YuyayApp());
 
     expect(find.byKey(const Key('login-button')), findsOneWidget);
+  });
+
+  testWidgets('navega por acceso, pestañas principales y cierre de sesión', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const YuyayApp());
+
+    await tester.tap(find.byKey(const Key('login-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    await tester.tap(find.text('Medicinas'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MedicinesScreen), findsOneWidget);
+
+    await tester.tap(find.text('Agregar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddMedicineScreen), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.pumpAndSettle();
+    expect(find.byType(MedicinesScreen), findsOneWidget);
+
+    await tester.tap(find.text('Historial'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HistoryScreen), findsOneWidget);
+
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Cerrar sesión'), 200);
+    await tester.tap(find.text('Cerrar sesión'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  test('define las rutas nombradas principales de Yuyay', () {
+    final routes = buildAppRoutes();
+
+    expect(routes.keys, contains(AppRoutes.login));
+    expect(routes.keys, contains(AppRoutes.home));
+    expect(routes.keys, contains(AppRoutes.medicines));
+    expect(routes.keys, contains(AppRoutes.addMedicine));
+    expect(routes.keys, contains(AppRoutes.history));
+    expect(routes.keys, contains(AppRoutes.settings));
   });
 }
