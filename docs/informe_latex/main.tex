@@ -1,0 +1,86 @@
+% !TeX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{setspace}
+\setstretch{1.15}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hanging}
+\usepackage[colorlinks=true,linkcolor=yuyayBlue,urlcolor=yuyayBlue,citecolor=yuyayBlue]{hyperref}
+
+\definecolor{yuyayNavy}{HTML}{122B40}
+\definecolor{yuyayBlue}{HTML}{1A5276}
+\definecolor{yuyayMuted}{HTML}{52677A}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{yuyayMuted}Yuyay · Informe técnico ICACIT (Anexo 01) · IF616BIN · 2026-2}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\Large\bfseries\color{yuyayNavy}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{yuyayBlue}}{\thesubsection}{0.6em}{}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[PENDIENTE: #1]}}}
+\newcommand{\cbox}{$\square$}
+\newcommand{\cboxok}{$\boxtimes$}
+
+\begin{document}
+
+% 1. Portada
+\input{secciones/01_portada}
+\newpage
+\setcounter{page}{2}
+
+% 2. Resumen ejecutivo
+\setcounter{section}{1}
+\input{secciones/02_resumen}
+\newpage
+
+% 3. Índice
+\section{Índice}
+\renewcommand{\contentsname}{}
+\vspace{-1.2cm}
+\tableofcontents
+\newpage
+
+% 4. Introducción
+\input{secciones/04_introduccion}
+
+% 5. Metodología
+\input{secciones/05_metodologia}
+
+% 6. Desarrollo o cuerpo
+\input{secciones/06_desarrollo}
+
+% 7. Resultados
+\input{secciones/07_resultados}
+
+% 8 y 9. Conclusiones y recomendaciones
+\input{secciones/08_conclusiones_recomendaciones}
+
+% 10. Referencias
+\input{secciones/10_referencias}
+
+% 11. Anexos
+\newpage
+\input{secciones/11_anexos}
+
+\end{document}

@@ -1,0 +1,83 @@
+\section{Metodología}
+
+\subsection{Enfoque ágil: Scrum adaptado a tres integrantes}
+El equipo aplica Scrum (Schwaber y Sutherland, 2020) adaptado al semestre 2026-2: un sprint inicial, cuatro sprints de dos semanas y un cierre para demostración y sustentación. El seguimiento se realiza en GitHub Issues y Milestones con etiquetas y estados claros.
+
+\subsection{Técnicas de elicitación de requerimientos}
+\todo{Agregar resumen de resultados de las 5 entrevistas y 15 encuestas realizadas con consentimiento informado y códigos anonimizados (P01--P15).}
+
+\subsection{Herramientas de trabajo}
+\begin{table}[htbp]
+\centering
+\caption{Herramientas utilizadas en el proyecto}
+\begin{tabular}{@{}p{4.2cm}p{10.2cm}@{}}
+\toprule
+\textbf{Área} & \textbf{Herramientas} \\
+\midrule
+Desarrollo móvil & Flutter 3.x estable, Dart 3 (null safety), VS Code / Android Studio \\
+Backend y nube & Firebase (Authentication, Cloud Firestore, Cloud Functions, FCM) \\
+Control de versiones y CI & Git, GitHub, GitHub CLI (\texttt{gh}), GitHub Actions \\
+Diseño y documentación & Material 3, Figma, \LaTeX{} (Anexo 01 ICACIT) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cronograma de entregables y asesorías}
+\begin{table}[htbp]
+\centering
+\caption{Entregables alineados al sílabo (E0--E5)}
+\begin{tabular}{@{}p{2.0cm}p{7.8cm}p{2.6cm}p{1.5cm}@{}}
+\toprule
+\textbf{Entregable} & \textbf{Contenido principal} & \textbf{Semana} & \textbf{Peso} \\
+\midrule
+E0--E2 & Unidad I: inscripción, propuesta inicial, arquitectura y prototipo & S7--S11 & 30\,\% \\
+E3 & Avance funcional 50\,\% (auth, navegación, 2 CRUD, UI, dispositivo físico) & S13 (07--11 dic) & 15\,\% \\
+E4 & Entrega final (producto, backend, pruebas, APK firmado, manuales, video, póster) & S15 (21--24 dic) & 40\,\% \\
+E5 & Sustentación (demo en vivo 10 min + defensa individual 5 min c/u) & S16 (28--30 dic) & 15\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Asesorías obligatorias:} semanas 8 y 12, con presentación de avances, acta de reunión y dudas concretas.
+
+\subsection{Gestión de riesgos}
+\begin{table}[htbp]
+\centering
+\caption{Principales riesgos técnicos y medidas de mitigación}
+\begin{tabular}{@{}p{4.4cm}p{2.0cm}p{7.6cm}@{}}
+\toprule
+\textbf{Riesgo} & \textbf{Nivel} & \textbf{Mitigación} \\
+\midrule
+Restricciones de alarmas exactas y batería en Android 12+ & Alto & Solicitar permisos con explicación clara, reprogramar tras reinicio y probar en dispositivo físico. \\
+Conectividad intermitente en zonas rurales de Cusco & Alto & Persistencia local SQLite, cola de sincronización offline y alarmas 100\,\% locales. \\
+Retrasos de integración entre ramas & Medio & Ramas \texttt{feature/S<N>-<ID>-<slug>}, 1 dueño por HU, PRs hacia \texttt{develop} y CI automático. \\
+Concentración de carga en un módulo crítico & Medio & Revisión cruzada de PRs y documentación compartida en \texttt{.agents/skills/}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gestión del repositorio y evidencias de participación}
+El repositorio opera con ramas \texttt{main} (versión entregada), \texttt{develop} (integración continua) y ramas por tarea o historia con prefijo obligatorio de sprint (\texttt{feature/S<N>-<ID>-<slug>}). La integración hacia \texttt{develop} se realiza mediante \textit{pull requests} con plantilla DoD (\texttt{.github/pull\_request\_template.md}) y validación automática en GitHub Actions (\texttt{dart format}, \texttt{flutter analyze --no-fatal-infos} y \texttt{flutter test}). Cada subtarea (\texttt{HUXX-TX} o \texttt{SX-TXX}) corresponde a un commit independiente en formato \textit{Conventional Commits} (\texttt{feat:}, \texttt{fix:}, \texttt{test:}, \texttt{docs:}, \texttt{refactor:}, \texttt{ci:}), con la meta de al menos 15 commits significativos y 1 PR propio por integrante. Para preservar el historial individual, los PRs se integran con \textit{merge commit} sin eliminar ramas salvo indicación expresa.
+
+\subsection{Definiciones de «Listo» y de «Hecho» (DoD)}
+Una tarea se considera hecha cuando cumple sus criterios de aceptación, respeta los límites de capas MVVM, tiene pruebas asociadas, pasa el CI sin errores ni credenciales expuestas, cumple accesibilidad básica ($\geq 48$\,dp, contraste AA, texto escalable hasta 1,5, \texttt{Semantics}) y actualiza la documentación afectada.
+
+\subsection{Plan de sprints y asignación vigente (ajuste de planificación)}
+Conforme a la flexibilidad de Scrum, el equipo ajustó la asignación de los Sprints 3 y 4 para que cada Historia de Usuario (HU padre + todas sus subtareas) tenga \textbf{un único responsable} de punta a punta:
+
+\begin{table}[htbp]
+\centering
+\caption{Asignación vigente de HUs por responsable único (Sprints 3, 4 y Futuro)}
+\begin{tabular}{@{}p{3.5cm}p{7.5cm}p{2.2cm}@{}}
+\toprule
+\textbf{Integrante} & \textbf{Historias asignadas (padre + subtareas)} & \textbf{Total issues} \\
+\midrule
+\texttt{Nayelilh} & HU01 (acceso/roles), HU06 (cuidador/FCM), HU07 (citas), HU11 (QR) & 15 \\
+\texttt{RonaldoTcnJnc} & HU03 (alarmas), HU04 (tomas), HU09 (perfil editable), HU10 (exportar) & 13 \\
+\texttt{Ronal200} & HU02 (medicamentos), HU05 (historial), HU08 (ajustes/voz/quechua), HU12 & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comunicación y gobernanza}
+La coordinación diaria se realiza por WhatsApp, el estado técnico se refleja en GitHub Issues/PRs y las decisiones de arquitectura se documentan en \texttt{docs/}. El equipo además comparte guías estandarizadas en \texttt{.agents/skills/} (\texttt{yuyay-git-workflow}, \texttt{yuyay-flutter-feature} y \texttt{yuyay-sprint-review}).
