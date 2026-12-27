@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'core/theme/app_theme.dart';
+import 'features/auth/presentation/login_screen.dart';
+
 void main() {
   runApp(const YuyayApp());
 }
@@ -12,14 +15,8 @@ class YuyayApp extends StatelessWidget {
     return MaterialApp(
       title: 'Yuyay',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1A5276)),
-        useMaterial3: true,
-      ),
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Yuyay')),
-        body: const Center(child: Text('Base inicial de la aplicación')),
-      ),
+      theme: buildYuyayTheme(),
+      home: const LoginScreen(),
     );
   }
 }
