@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'core/routing/app_routes.dart';
 import 'core/theme/app_theme.dart';
-import 'features/auth/presentation/login_screen.dart';
 
 void main() {
   runApp(const YuyayApp());
@@ -16,7 +16,8 @@ class YuyayApp extends StatelessWidget {
       title: 'Yuyay',
       debugShowCheckedModeBanner: false,
       theme: buildYuyayTheme(),
-      home: const LoginScreen(),
+      initialRoute: AppRoutes.login,
+      routes: buildAppRoutes(),
     );
   }
 }

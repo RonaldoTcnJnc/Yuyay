@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/page_header.dart';
-import 'add_medicine_screen.dart';
 
 class MedicinesScreen extends StatelessWidget {
   const MedicinesScreen({super.key, this.medicines});
@@ -77,11 +77,7 @@ class MedicinesScreen extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: ElevatedButton.icon(
                   onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const AddMedicineScreen(),
-                      ),
-                    );
+                    Navigator.of(context).pushNamed(AppRoutes.addMedicine);
                   },
                   icon: const Icon(Icons.add),
                   label: const Text('Agregar'),

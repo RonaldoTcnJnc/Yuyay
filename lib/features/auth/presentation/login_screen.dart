@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/routing/main_shell.dart';
+import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -23,9 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _enterApp() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const MainShell()),
-    );
+    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
   }
 
   @override
