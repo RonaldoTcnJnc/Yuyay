@@ -17,14 +17,22 @@ Basado en las secciones **5.6 (Gestión del repositorio y evidencias de particip
 |---|---|---|
 | `main` | Versión entregada / hito | Prohibido hacer push directo. Solo recibe PRs desde `develop`. |
 | `develop` | Integración continua del equipo | Recibe PRs revisados desde ramas `feature/*` o `fix/*`. |
-| `feature/<ID>-<slug>` | Una rama por tarea o historia | Ejemplos: `feature/HU04-confirmar-toma`, `feature/S1-T02-navegacion-base`. |
-| `fix/<ID>-<slug>` | Corrección puntual de un bug | Ejemplo: `fix/S1-T09-overflow-login`. |
+| `feature/S<N>-<ID>-<slug>` | Una rama por tarea o historia, **siempre con el prefijo del sprint** | Ejemplos: `feature/S1-T02-navegacion-base`, `feature/S2-T02-estructura-mvvm`, `feature/S3-HU03-programar-alarmas`, `feature/S3-HU04-confirmar-toma`. |
+| `fix/S<N>-<ID>-<slug>` | Corrección puntual de un bug | Ejemplo: `fix/S1-T09-overflow-login`. |
+| `docs/<tema>` | Documentación independiente del código | Ejemplo: `docs/informe-latex`. |
 
 > **Nunca** hagas `git push --force` en `main` ni `develop`.
 
 ## 2. Convención de commits
 
-Cada integrante debe acumular **commits significativos** (meta del informe: **≥ 15 commits significativos** y al menos **1 PR propio**). No agrupes toda una tarea en un único commit gigante.
+Cada integrante debe acumular **commits significativos** (meta del informe: **≥ 15 commits significativos** y al menos **1 PR propio**).
+
+- **Regla obligatoria — 1 commit por subtarea (`HUXX-TX` o `SX-TXX`):** nunca agrupes varias subtareas en un solo commit. Incluye el ID de la subtarea al final del mensaje entre paréntesis.
+  - Ejemplos:
+    - `feat(tomas): implementar estados y reglas de cada toma (HU04-T1)`
+    - `feat(tomas): construir pantalla de alarma de 72 dp y AlarmViewModel (HU04-T3)`
+    - `test(tomas): añadir pruebas unitarias y de widget de alarma y toma (HU04-T4)`
+- **Cero datos hardcodeados en `lib/`:** las entidades y repositorios se inyectan por contrato; los datos de prueba viven únicamente en `test/`.
 
 Usa el formato **Conventional Commits** en minúsculas y en español o inglés consistente (preferiblemente español, igual que el repositorio):
 
@@ -48,29 +56,30 @@ Usa el formato **Conventional Commits** en minúsculas y en español o inglés c
    ```bash
    gh issue view <NUMERO>
    ```
-2. **Sincronizar `develop` y crear la rama de la tarea**:
+2. **Sincronizar `develop` y crear la rama de la tarea (con prefijo de sprint `S<N>-`)**:
    ```bash
    git fetch origin
    git checkout develop
    git pull origin develop
-   git checkout -b feature/<ID>-<descripcion-corta>
+   git checkout -b feature/S<N>-<ID>-<descripcion-corta>
    ```
-3. **Desarrollar en incrementos pequeños**:
+3. **Desarrollar en incrementos pequeños (1 commit por subtarea)**:
    - Mantén los cambios dentro de las carpetas de tu feature/tarea para no chocar con otros colaboradores.
-   - Haz commits separados por avance lógico (ej. estructura/modelo → UI → pruebas → docs).
+   - Haz **un commit separado por cada subtarea** (`HUXX-TX` / `SX-TXX`) indicando el ID en el mensaje.
 4. **Verificar que no haya secretos ni datos reales antes de confirmar**:
    - Nunca agregues `google-services.json`, `*.jks`, `*.keystore`, tokens, cuentas de servicio ni datos personales reales.
    - Revisa `git status` y `git diff --staged`.
-5. **Ejecutar validaciones locales obligatorias**:
+5. **Ejecutar validaciones locales obligatorias (siempre antes de hacer commit/push)**:
    ```bash
    dart format --output=none --set-exit-if-changed lib test
-   flutter analyze
+   flutter analyze --no-fatal-infos
    flutter test
    ```
    Corrige cualquier error o advertencia antes de subir la rama.
-6. **Subir la rama a GitHub**:
+   *(En este entorno Linux, si `flutter` no está en el `PATH`, usa `/home/ronal/development/flutter/bin/flutter` y `/home/ronal/development/flutter/bin/dart`.)*
+6. **Subir la rama a GitHub** (solo cuando se apruebe publicar):
    ```bash
-   git push -u origin feature/<ID>-<descripcion-corta>
+   git push -u origin feature/S<N>-<ID>-<descripcion-corta>
    ```
 7. **Abrir Pull Request hacia `develop`** (nunca directo a `main`):
    ```bash
@@ -94,4 +103,5 @@ Usa el formato **Conventional Commits** en minúsculas y en español o inglés c
    ```
 8. **Revisión cruzada**:
    - Otro integrante debe revisar el PR y confirmar que el CI está en verde antes de hacer merge a `develop`.
-   - Preferiblemente usar **Squash and merge** solo si el PR tiene commits de limpieza; si los commits son claros y significativos (meta ≥ 15 por integrante), usar **Merge commit** para conservar el historial individual.
+   - Usar **Merge commit** (`gh pr merge <PR> --merge`) para conservar el historial individual de commits por subtarea (meta ≥ 15 por integrante).
+   - **No eliminar ramas** (ni locales ni remotas) salvo que el equipo lo pida explícitamente.

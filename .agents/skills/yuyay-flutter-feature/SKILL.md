@@ -29,7 +29,7 @@ Features existentes: `auth`, `medicamentos`, `tomas`, `citas`, `cuidador`, `ajus
 - **Dominio** no importa `package:flutter/...` ni paquetes de Firebase.
 - **Archivos compartidos de alto riesgo de conflicto**: `lib/main.dart`, `lib/core/routing/`, `lib/core/theme/`, `pubspec.yaml` y `pubspec.lock`.
   - Si necesitas registrar una ruta o dependencia nueva, haz cambios mínimos y coordínalo con `RonaldoTcnJnc`.
-- Mientras Firebase o los repositorios reales no estén listos, usa **datos locales temporales** encapsulados en `data/` o providers locales para no bloquear la UI.
+- **Cero datos hardcodeados en `lib/`:** las pantallas y ViewModels reciben entidades y contratos de repositorio por inyección de dependencias. Los datos de prueba (fakes, listas de ejemplo) deben vivir únicamente dentro de `test/`.
 
 ## 2. Estándares de accesibilidad (obligatorios en UI)
 
