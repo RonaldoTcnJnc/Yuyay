@@ -29,6 +29,9 @@ void main() {
   ) async {
     await tester.pumpWidget(const YuyayApp());
 
+    await tester.ensureVisible(find.byKey(const Key('login-button')));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const Key('login-button')));
     await tester.pumpAndSettle();
 
