@@ -1,20 +1,28 @@
 import 'package:flutter/material.dart';
 
 import '../../features/ajustes/presentation/settings_screen.dart';
-import '../../features/auth/presentation/login_screen.dart';
 import '../../features/medicamentos/presentation/medicines_screen.dart';
 import '../../features/tomas/presentation/history_screen.dart';
 import '../../features/tomas/presentation/home_screen.dart';
+import 'app_routes.dart';
 
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  const MainShell({super.key, this.initialIndex = 0});
+
+  final int initialIndex;
 
   @override
   State<MainShell> createState() => _MainShellState();
 }
 
 class _MainShellState extends State<MainShell> {
-  int _selectedIndex = 0;
+  late int _selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialIndex;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,10 +32,9 @@ class _MainShellState extends State<MainShell> {
       const HistoryScreen(),
       SettingsScreen(
         onLogout: () {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
-            (_) => false,
-          );
+          Navigator.of(
+            context,
+          ).pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
         },
       ),
     ];

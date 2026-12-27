@@ -18,6 +18,7 @@ class AddMedicineScreen extends StatelessWidget {
                 Row(
                   children: [
                     IconButton(
+                      tooltip: 'Volver',
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(
                         Icons.chevron_left,
