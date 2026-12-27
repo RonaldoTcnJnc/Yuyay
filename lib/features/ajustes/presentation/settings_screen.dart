@@ -2,170 +2,163 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/page_header.dart';
+import '../domain/accessibility_settings.dart';
+import 'settings_controller.dart';
+
+const _speedLabels = ['Lenta', 'Normal', 'Rápida'];
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({required this.onLogout, super.key});
+  const SettingsScreen({required this.onLogout, this.controller, super.key});
 
   final VoidCallback onLogout;
+  final SettingsController? controller;
 
   @override
   Widget build(BuildContext context) {
+    final model = controller ?? settingsController;
+
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 470),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
-            children: [
-              const PageHeader(eyebrow: 'PERSONALIZA YUYAY', title: 'Ajustes'),
-              const SizedBox(height: 28),
-              const Text(
-                'Accesibilidad',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const _SettingSliderCard(
-                title: 'Tamaño de texto',
-                icon: Icons.visibility_outlined,
-                valueText: '1.3',
-                labels: ['1.0', '1.3', '1.5'],
-              ),
-              const SizedBox(height: 12),
-              const _SettingSliderCard(
-                title: 'Velocidad de voz',
-                icon: Icons.volume_up_outlined,
-                valueText: 'Normal',
-                labels: ['Lenta', 'Normal', 'Rápida'],
-              ),
-              const SizedBox(height: 18),
-              const Text(
-                'Idioma',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFE3E8ED)),
-                ),
-                child: const Column(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(16, 14, 16, 10),
-                      child: Row(
-                        children: [
-                          Icon(Icons.language, color: AppColors.blue),
-                          SizedBox(width: 10),
-                          Text(
-                            'Idioma de la app',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.navy,
-                            ),
-                          ),
-                        ],
-                      ),
+          child: ListenableBuilder(
+            listenable: model,
+            builder: (context, _) {
+              final settings = model.settings;
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
+                children: [
+                  const PageHeader(
+                    eyebrow: 'PERSONALIZA YUYAY',
+                    title: 'Ajustes',
+                  ),
+                  const SizedBox(height: 24),
+                  _SliderCard(
+                    sliderKey: const Key('text-scale-slider'),
+                    title: 'Tamaño de texto',
+                    icon: Icons.visibility_outlined,
+                    labels: const ['1.0', '1.3', '1.5'],
+                    index: AccessibilitySettings.textScales.indexOf(
+                      settings.textScale,
                     ),
-                    ListTile(
-                      title: Text(
-                        'Español',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      trailing: Icon(
-                        Icons.radio_button_checked,
-                        color: AppColors.blue,
-                      ),
+                    onChanged: (i) =>
+                        model.setTextScale(AccessibilitySettings.textScales[i]),
+                  ),
+                  const SizedBox(height: 12),
+                  _SliderCard(
+                    sliderKey: const Key('voice-speed-slider'),
+                    title: 'Velocidad de voz',
+                    icon: Icons.volume_up_outlined,
+                    labels: _speedLabels,
+                    index: settings.voiceSpeed.index,
+                    onChanged: (i) => model.setVoiceSpeed(VoiceSpeed.values[i]),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('La voz estará disponible pronto.'),
+                        ),
+                      );
+                    },
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(56),
                     ),
-                    Divider(height: 1),
-                    ListTile(
-                      title: Text(
-                        'Quechua',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      trailing: Icon(
-                        Icons.radio_button_unchecked,
-                        color: Color(0xFF52677A),
-                      ),
+                    icon: const Icon(Icons.play_arrow),
+                    label: const Text('Probar voz'),
+                  ),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'Idioma',
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _languageTile(model, AppLanguage.spanish, 'Español'),
+                  const SizedBox(height: 8),
+                  _languageTile(model, AppLanguage.quechua, 'Quechua'),
+                  if (settings.language == AppLanguage.quechua) ...[
+                    const SizedBox(height: 8),
+                    const Text(
+                      'La traducción al quechua está en preparación.',
+                      style: TextStyle(color: AppColors.navy),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFBECBE0)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.volume_up_outlined, color: AppColors.blue),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        '“Esta es la voz de Yuyay”',
-                        style: TextStyle(color: AppColors.navy),
+                  const SizedBox(height: 20),
+                  OutlinedButton.icon(
+                    onPressed: onLogout,
+                    icon: const Icon(Icons.logout),
+                    label: const Text(
+                      'Cerrar sesión',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    OutlinedButton(
-                      onPressed: () {},
-                      child: const Text('Probar'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(58),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: onLogout,
-                icon: const Icon(Icons.logout),
-                label: const Text(
-                  'Cerrar sesión',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-                ),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(58),
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Yuyay versión 1.0 · Hecho en Cusco',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFF52677A)),
-              ),
-            ],
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Yuyay versión 1.0 · Hecho en Cusco',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xFF52677A)),
+                  ),
+                ],
+              );
+            },
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _languageTile(
+    SettingsController model,
+    AppLanguage language,
+    String label,
+  ) {
+    final selected = model.settings.language == language;
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: ListTile(
+        selected: selected,
+        minTileHeight: 56,
+        onTap: () => model.setLanguage(language),
+        title: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+        trailing: Icon(
+          selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
         ),
       ),
     );
   }
 }
 
-class _SettingSliderCard extends StatelessWidget {
-  const _SettingSliderCard({
+class _SliderCard extends StatelessWidget {
+  const _SliderCard({
+    required this.sliderKey,
     required this.title,
     required this.icon,
-    required this.valueText,
     required this.labels,
+    required this.index,
+    required this.onChanged,
   });
 
+  final Key sliderKey;
   final String title;
   final IconData icon;
-  final String valueText;
   final List<String> labels;
+  final int index;
+  final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -174,10 +167,10 @@ class _SettingSliderCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE3E8ED)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
@@ -185,7 +178,7 @@ class _SettingSliderCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  title,
+                  '$title: ${labels[index]}',
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
@@ -193,21 +186,31 @@ class _SettingSliderCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                valueText,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.blue,
-                ),
-              ),
             ],
           ),
-          const SizedBox(height: 10),
-          Slider(value: .5, onChanged: null, activeColor: AppColors.blue),
+          Slider(
+            key: sliderKey,
+            value: index.toDouble(),
+            max: 2,
+            divisions: 2,
+            label: labels[index],
+            semanticFormatterCallback: (v) => '$title ${labels[v.round()]}',
+            onChanged: (v) => onChanged(v.round()),
+          ),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: labels.map(Text.new).toList(),
+            children: [
+              for (final (i, label) in labels.indexed)
+                Expanded(
+                  child: Text(
+                    label,
+                    textAlign: [
+                      TextAlign.left,
+                      TextAlign.center,
+                      TextAlign.right,
+                    ][i],
+                  ),
+                ),
+            ],
           ),
         ],
       ),
