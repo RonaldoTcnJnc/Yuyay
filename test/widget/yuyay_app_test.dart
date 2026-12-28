@@ -27,8 +27,20 @@ void main() {
   testWidgets('navega por acceso, pestañas principales y cierre de sesión', (
     tester,
   ) async {
+    // Pantalla alta para que el botón de acceso quede visible.
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(const YuyayApp());
 
+    await tester.enterText(
+      find.byKey(const Key('email-field')),
+      'demo@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('password-field')),
+      'clave-demo-123',
+    );
     final loginButton = find.byKey(const Key('login-button'));
     await tester.ensureVisible(loginButton);
     await tester.pumpAndSettle();

@@ -1,0 +1,13 @@
+\section{Conclusiones}
+\begin{enumerate}[leftmargin=1.5em]
+  \item Se estableció una base técnica sólida con arquitectura MVVM en tres capas, validación automática de límites de arquitectura, integración continua en GitHub Actions y 14 pruebas automatizadas pasando.
+  \item La aplicación ya cuenta con navegación por rutas nombradas, 6 pantallas accesibles y el módulo inicial de historial semanal (HU05) con cálculo de adherencia verificado sin desbordamientos a escala 1,5.
+  \item \todo{Completar conclusiones finales tras integrar Firebase, alarmas locales, localización español--quechua, pruebas de usabilidad y APK release firmado.}
+\end{enumerate}
+
+\section{Recomendaciones}
+\begin{enumerate}[leftmargin=1.5em]
+  \item Migrar los imports de \texttt{package:flutter/material.dart} a \texttt{package:material\_ui/material\_ui.dart} (o fijar una versión exacta de Flutter en CI) para retirar la bandera \texttt{--no-fatal-infos}.
+  \item Declarar los permisos Android de red, notificaciones, arranque y alarmas exactas antes de las pruebas en dispositivo físico de HU03 y HU06.
+  \item Incorporar las historias futuras HU10 (exportación de resumen), HU11 (vinculación por QR) y HU12 (recordatorio de reabastecimiento) en versiones posteriores al MVP.
+\end{enumerate}

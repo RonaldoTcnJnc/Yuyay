@@ -1,0 +1,52 @@
+\section{Introducción}
+
+\subsection{Contexto y problemática}
+El Perú atraviesa una transición demográfica acelerada. Según el Censo Nacional de Población y Vivienda 2025, las personas de 60 años y más representan el 14,8\,\% de la población (INEI, 2026). En paralelo, la ENDES reporta que el 58,2\,\% de ese grupo presenta al menos una comorbilidad como hipertensión arterial o diabetes (INEI, 2024c), y las enfermedades no transmisibles provocan alrededor de 41 millones de muertes al año a nivel mundial (MINSA, 2024).
+
+La falta de adherencia a tratamientos prolongados constituye una causa principal de fracaso terapéutico y mayores costos sanitarios (Dilla et al., 2009; OMS, 2003). En el Perú, solo el 37,1\,\% de adultos mayores buscó atención médica en un establecimiento durante el II trimestre de 2024 (INEI, 2024b), y únicamente el 47,0\,\% utiliza internet (INEI, 2024a), por lo que cualquier herramienta digital debe funcionar sin conexión, con baja fricción cognitiva y apoyo por voz.
+
+\subsection{Formulación del problema}
+¿De qué manera un asistente móvil accesible, bilingüe (español--quechua) y con funcionamiento sin conexión puede ayudar a las personas adultas mayores con enfermedades crónicas del Cusco a cumplir oportunamente sus horarios de medicación y mantener informados a sus familiares cuidadores?
+
+\subsection{ODS, meta e indicador asociados}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{ODS:} 3 --- Salud y bienestar (ONU, 2015).
+  \item \textbf{Meta 3.8:} Lograr la cobertura sanitaria universal y el acceso a medicamentos y vacunas seguros, eficaces, asequibles y de calidad.
+  \item \textbf{Indicador operativo del piloto:} $\text{Adherencia} = \frac{\text{Tomas confirmadas}}{\text{Tomas programadas vencidas}} \times 100$ (meta referencial: $\geq 80$\,\%).
+\end{itemize}
+
+\subsection{Objetivos del proyecto}
+\textbf{Objetivo general:} Desarrollar una aplicación móvil funcional en Flutter que facilite el cumplimiento de horarios de medicación mediante alarmas, confirmación sencilla de tomas, historial semanal de adherencia y avisos al familiar cuidador.
+
+\textbf{Objetivos específicos:}
+\begin{enumerate}[leftmargin=1.5em]
+  \item Elicitar y priorizar requerimientos mediante cinco entrevistas y quince encuestas.
+  \item Diseñar una interfaz accesible, navegable y bilingüe español--quechua.
+  \item Implementar la arquitectura MVVM con gestión de estado y backend Firebase.
+  \item Ejecutar pruebas unitarias, de widget, integración y usabilidad.
+  \item Entregar documentación técnica, APK \textit{release} firmado y evidencia de funcionamiento.
+\end{enumerate}
+
+\subsection{Alcance del proyecto}
+\begin{table}[htbp]
+\centering
+\caption{Alcance del proyecto (incluye / no incluye)}
+\begin{tabular}{@{}p{7.2cm}p{7.2cm}@{}}
+\toprule
+\textbf{Incluye} & \textbf{No incluye} \\
+\midrule
+App Android 8.0+ como target principal & iOS ni publicación en tiendas \\
+Gestión de medicamentos, horarios, tomas y citas & Dispensación, venta o telemedicina \\
+Alarmas locales, lectura por voz e historial semanal & Identificación de fármacos por fotografía \\
+Alertas al cuidador y dos roles con control de acceso & Integración con historias clínicas institucionales \\
+Firebase desplegado, modo offline y ES/Quechua & Recomendaciones clínicas ni ajuste de dosis \\
+Pruebas automatizadas, documentación y APK firmado & Datos personales reales sin consentimiento \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Usuarios y contexto territorial}
+El proyecto prioriza a tres perfiles en Cusco: \textbf{persona adulta mayor} (usuario principal con posible baja visión o baja alfabetización digital), \textbf{familiar cuidador} (supervisa el tratamiento y recibe alertas de omisiones) y \textbf{administrador} (personal de salud que valida el catálogo y consulta métricas agregadas).
+
+\subsection{Enfoque intercultural, de género e inclusión digital}
+Se incorpora localización español--quechua cusqueño, lectura por voz ajustable, iconografía clara sin depender exclusivamente del color, escalado tipográfico hasta 1,5 y operación completa con botones de al menos 48\,dp (72\,dp para confirmar una toma).

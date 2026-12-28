@@ -1,0 +1,106 @@
+\section{Desarrollo o cuerpo}
+
+\subsection{Requerimientos e historias de usuario}
+Cada historia de usuario (HU padre junto con todas sus subtareas \texttt{HUXX-TX}) está asignada a \textbf{un único responsable} para garantizar dominio completo de dominio, datos, presentación y pruebas:
+
+\begin{table}[htbp]
+\centering
+\caption{Historias de usuario, responsable único, subtareas y estado actual}
+\small
+\begin{tabular}{@{}p{1.2cm}p{4.0cm}p{2.3cm}p{2.3cm}p{3.9cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Historia de usuario} & \textbf{Responsable} & \textbf{Issues (S)} & \textbf{Estado actual} \\
+\midrule
+HU01 & Registro, acceso y roles & \texttt{Nayelilh} & \#11, \#13--\#16 (S3) & UI base lista; Firebase pendiente \\
+HU02 & Gestión de medicamentos & \texttt{Ronal200} & \#5, \#17--\#20 (S3) & UI base y \texttt{Medicine} en \texttt{domain} \\
+HU03 & Alarmas locales & \texttt{RonaldoTcnJnc} & \#10, \#21--\#24 (S3) & Permisos pendientes documentados \\
+HU04 & Confirmación, diferimiento y omisión & \texttt{RonaldoTcnJnc} & \#3, \#25--\#27, \#29, \#44 (S3) & \todo{Implementar pantalla y reglas} \\
+HU05 & Historial semanal de adherencia & \texttt{Ronal200} & \#7, \#30--\#32 (S4) & Base visual + lógica (PR \#64) \\
+HU06 & Alertas y panel del cuidador & \texttt{Nayelilh} & \#6, \#33--\#36 (S4) & \todo{Cloud Functions y FCM} \\
+HU07 & Citas médicas y recordatorios & \texttt{Nayelilh} & \#2, \#37--\#39 (S4) & \todo{Modelo, UI y recordatorios} \\
+HU08 & Ajustes de texto, voz e idioma & \texttt{Ronal200} & \#12, \#40--\#43 (S4) & UI base lista; i18n/TTS pendientes \\
+HU09 & Perfil editable por cuidador & \texttt{RonaldoTcnJnc} & \#1 (S4) & Opcional según holgura \\
+\midrule
+HU10 & Exportación de resumen & \texttt{RonaldoTcnJnc} & \#4 (Futuro) & Fuera del MVP \\
+HU11 & Vinculación por código QR & \texttt{Nayelilh} & \#9 (Futuro) & Fuera del MVP \\
+HU12 & Recordatorio de reabastecimiento & \texttt{Ronal200} & \#8 (Futuro) & Fuera del MVP \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Nota:} La issue \#28 fue cerrada como duplicada de HU04-T3 (\#27). En los Sprints 1 y 2 se mantienen las tareas técnicas base (\texttt{S1-T01}--\texttt{S1-T10} y \texttt{S2-T01}--\texttt{S2-T06}) con 4/10 tareas del Sprint 1 ya cerradas (\#45, \#46, \#52 y \#53).
+
+\subsection{Gestión de estado (justificación técnica)}
+Se adopta \textbf{Riverpod} como solución objetivo de gestión de estado e inyección de dependencias porque ofrece: (1) seguridad en tiempo de compilación sin depender de \texttt{BuildContext}, (2) facilidad para sustituir repositorios reales por dobles (\textit{fakes}) en pruebas unitarias y de widget, y (3) bajo acoplamiento entre presentación, dominio y datos. Durante la etapa inicial sin dependencias externas pesadas, los ViewModels implementan \texttt{ChangeNotifier} con inyección explícita de contratos (\texttt{HistoryViewModel}, \texttt{AlarmViewModel}), permitiendo una migración directa a \textit{providers} de Riverpod sin reescribir la lógica de negocio.
+
+\subsection{Arquitectura del sistema (MVVM en tres capas y C4)}
+Cada módulo bajo \texttt{lib/features/<feature>/} se separa en tres capas con reglas estrictas verificadas mediante prueba automatizada (\texttt{test/unit/architecture/mvvm\_boundaries\_test.dart}):
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Dominio (\texttt{domain/}):} entidades, contratos de repositorio y reglas de negocio en Dart puro (sin dependencias de Flutter, Firebase ni SQLite).
+  \item \textbf{Datos (\texttt{data/}):} implementaciones concretas de repositorios (SQLite, Firebase o datos sintéticos temporales). Ningún dato de prueba se incrusta directamente en presentación.
+  \item \textbf{Presentación (\texttt{presentation/}):} pantallas, widgets accesibles y ViewModels. No importan directamente \texttt{data/} ni servicios externos.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Vista lógica de contenedores (referencia C4 nivel 2)}
+\begin{tabular}{@{}p{3.6cm}p{3.2cm}p{7.2cm}@{}}
+\toprule
+\textbf{Contenedor} & \textbf{Tecnología} & \textbf{Responsabilidad} \\
+\midrule
+App móvil Yuyay & Flutter 3.x / Dart 3 & UI accesible ES/Quechua, rutas nombradas, MVVM y alarmas locales. \\
+Persistencia local & SQLite (\texttt{sqflite}) & Almacenamiento offline de medicamentos, tomas, citas y cola de escritura. \\
+Autenticación & Firebase Auth & Registro, inicio de sesión, recuperación de contraseña y roles. \\
+Base de datos nube & Cloud Firestore & Sincronización remota con reglas de acceso por usuario y vínculo. \\
+Funciones / Push & Cloud Functions + FCM & Procesar tomas omitidas y emitir alertas idempotentes al cuidador. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La inyección de dependencias en la etapa actual se realiza desde la raíz de composición (\texttt{lib/core/routing/main\_shell.dart} y \texttt{app\_routes.dart}).
+\todo{Insertar aquí la imagen gráfica del diagrama C4 nivel 2 exportada desde \texttt{docs/diagramas/}.}
+
+\subsection{Modelo de datos}
+Las colecciones principales previstas son \texttt{usuarios}, \texttt{medicamentos}, \texttt{tomas}, \texttt{citas}, \texttt{adherencia\_semanal} y \texttt{vinculos}. Cada toma admite los estados \texttt{pending}, \texttt{confirmed}, \texttt{deferred} y \texttt{omitted}; transcurridos 60 minutos sin respuesta se considera vencida/omitida.
+\todo{Agregar diagrama entidad-relación / esquema Firestore y reglas de seguridad.}
+
+\subsection{Diseño de interfaz, accesibilidad e internacionalización}
+La aplicación cuenta con rutas nombradas centralizadas (\texttt{/login}, \texttt{/home}, \texttt{/medicines}, \texttt{/medicines/add}, \texttt{/history}, \texttt{/settings}), tema Material 3, objetivos táctiles $\geq 48$\,dp (botón principal de confirmación $\geq 72$\,dp), contraste AA, soporte de escalado tipográfico hasta 1,5 y etiquetas \texttt{Semantics}/\texttt{tooltip}.
+\todo{Adjuntar capturas de pantalla en dispositivo físico y tabla de glosario español--quechua.}
+
+\subsection{Implementación por módulos y configuración Android}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Android:} \texttt{applicationId = pe.edu.unsaac.yuyay}, \texttt{minSdk = 26} (Android 8.0), Java/Kotlin 17.
+  \item \textbf{Permisos pendientes para HU03/HU06/Firebase:} \texttt{INTERNET}, \texttt{POST\_NOTIFICATIONS}, \texttt{RECEIVE\_BOOT\_COMPLETED} y elegibilidad de \texttt{SCHEDULE\_EXACT\_ALARM}.
+  \item \textbf{Rutas y navegación:} \texttt{lib/core/routing/app\_routes.dart} y \texttt{main\_shell.dart} (PR \#62).
+  \item \textbf{Historial semanal:} \texttt{lib/features/tomas/} con cálculo de adherencia (PR \#64).
+\end{itemize}
+
+\subsection{Plan y estado de pruebas automatizadas}
+El proyecto ejecuta pruebas automatizadas más validación estática (\texttt{flutter analyze --no-fatal-infos}) y formato (\texttt{dart format}) en GitHub Actions. En \texttt{develop} pasan actualmente \textbf{14 pruebas}; en las ramas locales \texttt{S3-HU03} y \texttt{S3-HU04} se añadieron \textbf{7 pruebas adicionales} (total \textbf{21 pruebas verificadas localmente}):
+
+\begin{table}[htbp]
+\centering
+\caption{Plan de pruebas (resultado esperado frente a obtenido)}
+\small
+\begin{tabular}{@{}p{1.2cm}p{5.0cm}p{4.1cm}p{3.6cm}@{}}
+\toprule
+\textbf{Caso} & \textbf{Descripción} & \textbf{Esperado} & \textbf{Obtenido} \\
+\midrule
+P01 & Cálculo de adherencia (23/25) & 92\,\% exacto & Aprobado (unit) \\
+P02 & Semana sin tomas & 0\,\% y estado vacío & Aprobado (unit/widget) \\
+P03 & Exclusión de tomas futuras & Solo tomas vencidas & Aprobado (unit) \\
+P04 & Inicio de semana en lunes & Lunes 00:00 & Aprobado (unit) \\
+P05 & Límites de capas MVVM & Cero violaciones de imports & Aprobado (PR \#65) \\
+P06 & Navegación por rutas nombradas & Flujo login--ajustes--logout & Aprobado (widget) \\
+P07 & Omisión visual en historial & Barra ámbar + icono + \% & Aprobado (widget) \\
+P08 & Historial sin overflow (1,5) & Sin excepciones & Aprobado (widget) \\
+P09 & Frecuencia 6 h en HU03 & 4 alarmas (06, 12, 18, 00) & Aprobado en rama S3-HU03 \\
+P10 & Posponer máx. 2$\times$10 min (HU04) & Bloquea 3.er diferimiento & Aprobado en rama S3-HU04 \\
+P11 & Omisión tras 60 min (HU04) & Estado \texttt{omitted} & Aprobado en rama S3-HU04 \\
+P12 & Botón alarma $\geq 72$\,dp y 1,5 & Altura $\geq 72$\,dp, sin overflow & Aprobado en rama S3-HU04 \\
+I01 & Flujo extremo a extremo & Registro--alarma--toma--historial & \todo{Pendiente en \texttt{integration\_test/}} \\
+\bottomrule
+\end{tabular}
+\end{table}

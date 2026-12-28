@@ -1,0 +1,80 @@
+\section{Anexos}
+
+\subsection{Anexo A: Ficha de inscripción del grupo (E0)}
+\begin{table}[htbp]
+\centering
+\caption{Ficha de inscripción del grupo}
+\small
+\begin{tabular}{@{}p{4.0cm}p{10.2cm}@{}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+Título del proyecto & Yuyay: asistente móvil de recordatorio de medicación para personas adultas mayores con enfermedades crónicas del Cusco \\
+ODS, meta e indicador & ODS 3 (Salud y bienestar), Meta 3.8; indicador operativo: porcentaje de tomas confirmadas sobre programadas vencidas \\
+Problema y datos & Envejecimiento poblacional (14,8\,\%, INEI 2026), comorbilidad (58,2\,\%, INEI 2024c) y baja adherencia crónica ($\approx 50$\,\%, OMS 2003) \\
+Usuarios y contexto & Personas adultas mayores, familiares cuidadores y personal de salud en Cusco \\
+Solución propuesta & App móvil en Flutter accesible, bilingüe (ES/Quechua) y offline con alarmas locales, confirmación en un toque (72 dp), historial semanal, citas y alertas push al cuidador \\
+8 funcionalidades & Auth/roles, CRUD medicamentos, alarmas locales, confirmación/diferimiento/omisión, historial semanal, alertas al cuidador, citas médicas, ajustes de texto/voz/idioma \\
+Stack previsto & Flutter 3.x / Dart 3, Riverpod, SQLite, Firebase (Auth, Firestore, Functions, FCM), \texttt{flutter\_local\_notifications}, \texttt{flutter\_tts} \\
+Integrante 1 & Ronaldo Ticona Jancco -- 211816 -- Scrum Master y desarrollo Flutter \\
+Integrante 2 & Nayeli Constatina Labra Huaita -- 195048 -- Product Owner y backend Firebase \\
+Integrante 3 & Ronal Franklin Choquenaira Garcia -- 174941 -- QA, UX y validación con usuarios \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Acta de constitución y enlaces de entrega}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Repositorio GitHub:} \url{https://github.com/RonaldoTcnJnc/Yuyay}
+  \item \textbf{Rama de integración:} \texttt{develop} \quad \textbf{Rama de entrega:} \texttt{main}
+  \item \textbf{Enlace al APK \textit{release} firmado:} \todo{Agregar enlace de descarga / release de GitHub}
+  \item \textbf{Enlace a video demostrativo ($\leq 5$ min) y póster:} \todo{Agregar enlaces}
+  \item \textbf{Manual de usuario y manual técnico:} \todo{Adjuntar PDFs o enlaces}
+\end{itemize}
+
+\subsection{Anexo B: Lista de verificación de la entrega final (E4)}
+\begin{table}[htbp]
+\centering
+\caption{Lista de verificación de la entrega final}
+\begin{tabular}{@{}p{2.6cm}p{11.8cm}@{}}
+\toprule
+\textbf{Ámbito} & \textbf{Verificación} \\
+\midrule
+Producto & \cbox{} APK release firmado e instalable \quad \cbox{} Ocho historias implementadas \newline
+           \cbox{} Dos roles con control de acceso \quad \cbox{} Backend desplegado \newline
+           \cbox{} Modo offline \quad \cbox{} Servicio del dispositivo \newline
+           \cbox{} Dos idiomas \quad \cbox{} Accesibilidad \\
+\addlinespace
+Calidad  & \cboxok{} \texttt{flutter analyze} sin errores \quad \cboxok{} Diez o más pruebas automatizadas (14) \newline
+           \cbox{} Prueba de usabilidad con cinco usuarios \\
+\addlinespace
+Documento & \cbox{} Anexo 01 completo \quad \cboxok{} APA 7 con diez o más fuentes \newline
+            \cbox{} Diagramas C4 y modelo de datos \quad \cbox{} Manual de usuario \quad \cbox{} Manual técnico \\
+\addlinespace
+Repositorio & \cboxok{} README \quad \cbox{} Pull request por integrante \quad \cboxok{} Tablero actualizado \newline
+              \cbox{} Video demostrativo \quad \cbox{} Póster \quad \cbox{} Declaración de uso de IA \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Anexo C: Declaración de uso de inteligencia artificial}
+Declaramos que en la elaboración de este trabajo utilizamos herramientas de inteligencia artificial generativa con los siguientes fines: apoyo en revisión de código, configuración de flujo Git/CI, generación de estructura documental en \LaTeX{}, redacción asistida y verificación de pruebas. Las decisiones de diseño, la arquitectura, la verificación del funcionamiento y la redacción final son de nuestra autoría y responsabilidad. Los fragmentos sugeridos por estas herramientas fueron revisados, comprendidos y adaptados por el equipo.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}p{3.6cm}p{5.6cm}p{5.0cm}@{}}
+\toprule
+\textbf{Herramienta} & \textbf{Uso declarado} & \textbf{Sección o módulo afectado} \\
+\midrule
+Antigravity (Gemini) & Organización Git/CI, refactor MVVM, pruebas y plantilla \LaTeX{} & \texttt{.github/}, \texttt{core/routing/}, \texttt{docs/informe\_latex/} \\
+\todo{Otras herramientas} & \todo{Detallar uso} & \todo{Indicar módulo} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{1.2cm}
+\textbf{Firmas de los integrantes:}\\[1cm]
+\begin{tabular}{@{}p{4.8cm}p{4.8cm}p{4.8cm}@{}}
+\hrulefill & \hrulefill & \hrulefill \\
+\small Ronaldo Ticona Jancco (211816) & \small Nayeli C. Labra Huaita (195048) & \small Ronal F. Choquenaira Garcia (174941)
+\end{tabular}

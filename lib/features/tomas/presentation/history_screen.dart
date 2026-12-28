@@ -15,8 +15,8 @@ const _fullDays = [
   'Sábado',
   'Domingo',
 ];
-const _secondary = Color(0xFF52677A);
-const _darkGreen = Color(0xFF0F6650); // contraste AA sobre greenLight
+const _secondary = AppColors.textSecondary;
+const _darkGreen = AppColors.greenDark; // contraste AA sobre greenLight
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({required this.repository, this.now, super.key});

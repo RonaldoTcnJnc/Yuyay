@@ -1,0 +1,55 @@
+\section{Resultados}
+
+\subsection{Trazabilidad entre objetivos, requerimientos y evidencias}
+\begin{table}[htbp]
+\centering
+\caption{Matriz resumida de trazabilidad}
+\begin{tabular}{@{}p{2.0cm}p{5.0cm}p{7.4cm}@{}}
+\toprule
+\textbf{Objetivo} & \textbf{Requerimiento / HU} & \textbf{Evidencia} \\
+\midrule
+OE1 & Elicitación y priorización & \todo{Entrevistas, encuestas y backlog priorizado} \\
+OE2 & Interfaz accesible y bilingüe & 6 pantallas Material 3, pruebas sin overflow a 1,5; i18n pendiente \\
+OE3 & MVVM + Firebase & \texttt{mvvm\_boundaries\_test.dart} (PR \#65); Firebase pendiente \\
+OE4 & Pruebas automatizadas y usabilidad & 14 pruebas en verde + CI; I01 y usabilidad pendientes \\
+OE5 & Documentación y APK firmado & Informe \LaTeX{}, \texttt{README.md}; APK firmado pendiente \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Verificación frente a requisitos técnicos mínimos (Sección 8)}
+\begin{table}[htbp]
+\centering
+\caption{Cumplimiento actual de requisitos técnicos mínimos obligatorios}
+\small
+\begin{tabular}{@{}p{3.9cm}p{5.8cm}p{4.3cm}@{}}
+\toprule
+\textbf{Aspecto} & \textbf{Mínimo obligatorio} & \textbf{Estado actual} \\
+\midrule
+Framework y plataforma & Flutter 3.x, Dart 3, Android 8.0+ & Cumple (\texttt{minSdk = 26}) \\
+Arquitectura & MVVM / capas documentadas & Cumple + test automático \\
+Gestión de estado & Provider, Riverpod o Bloc justificado & Justificado (Riverpod objetivo) \\
+Pantallas y navegación & $\geq 6$ pantallas y rutas nombradas & Cumple (6 pantallas + \texttt{AlarmScreen}) \\
+Alcance funcional & 8 HU implementadas & En curso (HU03/04/05 avanzadas) \\
+Roles y permisos & 2 roles con control de acceso & Pendiente (HU01, \texttt{Nayelilh}) \\
+Backend e integración & Firebase desplegado & Pendiente (S1-T03, HU01/06) \\
+Persistencia y offline & Local + sincronización & Pendiente (SQLite + cola) \\
+Servicios dispositivo & Al menos 1 (alarmas/notificaciones/voz) & Permisos listos; plugin pendiente \\
+Autenticación & Registro, login, recuperación, logout & UI lista; Auth pendiente \\
+Seguridad y privacidad & Reglas, HTTPS, sin secretos & Sin secretos en repo \\
+UI y accesibilidad & Material 3, 48 dp, escala, \texttt{Semantics} & Cumple base + botón 72 dp \\
+Internacionalización & Español y quechua & Pendiente (HU08, \texttt{Ronal200}) \\
+Calidad y pruebas & Analyze limpio, $\geq 10$ tests + 1 int. & 14 en \texttt{develop} (21 local); falta I01 \\
+Despliegue y evidencias & APK firmado, video, póster & Pendiente (E4) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Plan de medición e instrumentos}
+\todo{Incluir resultados de la escala SUS y hallazgos de las pruebas de usabilidad con cinco usuarios.}
+
+\subsection{Contraste con el ODS 3 (Meta 3.8)}
+\todo{Documentar el aporte cuantitativo/cualitativo de Yuyay al indicador de adherencia terapéutica del piloto ($\geq 80$\,\%).}
+
+\subsection{Protocolo del piloto de adherencia}
+Durante el piloto se emplearán únicamente datos sintéticos o anonimizados bajo consentimiento informado (Ley N.\textdegree{} 29733). La métrica se calcula excluyendo tomas futuras y considerando un margen de 60 minutos desde la hora programada.
