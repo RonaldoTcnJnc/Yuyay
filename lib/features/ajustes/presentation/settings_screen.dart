@@ -107,7 +107,7 @@ class SettingsScreen extends StatelessWidget {
                   const Text(
                     'Yuyay versión 1.0 · Hecho en Cusco',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF52677A)),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ],
               );
