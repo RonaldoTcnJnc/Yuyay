@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import 'auth_view_model.dart';
-import 'recover_password_screen.dart';
-import 'register_screen.dart';
 import 'widgets/auth_widgets.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -37,8 +35,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (success && mounted) _enterApp();
   }
 
-  void _open(Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  void _open(String routeName) {
+    Navigator.of(context).pushNamed(routeName);
   }
 
   void _enterApp() {
@@ -112,8 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
-                              onPressed: () =>
-                                  _open(const RecoverPasswordScreen()),
+                              onPressed: () => _open(AppRoutes.recoverPassword),
                               child: const Text('Olvidé mi contraseña'),
                             ),
                           ),
@@ -135,7 +132,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 20),
                   OutlinedButton(
-                    onPressed: () => _open(const RegisterScreen()),
+                    onPressed: () => _open(AppRoutes.register),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(58),
                       shape: RoundedRectangleBorder(
