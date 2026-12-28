@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import 'auth_view_model.dart';
+import 'recover_password_screen.dart';
+import 'register_screen.dart';
+import 'widgets/auth_widgets.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -11,15 +15,30 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _model = AuthViewModel();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _model.dispose();
     super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    final success = await _model.signIn(
+      _emailController.text,
+      _passwordController.text,
+    );
+    if (success && mounted) _enterApp();
+  }
+
+  void _open(Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   void _enterApp() {
@@ -77,116 +96,43 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    'Correo',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.navy,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    key: const Key('email-field'),
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(
-                        Icons.mail_outline,
-                        color: AppColors.blue,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Row(
-                    children: [
-                      Icon(
-                        Icons.favorite_border,
-                        size: 24,
-                        color: AppColors.blue,
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Ingresarás como',
-                          style: TextStyle(fontSize: 15, color: AppColors.navy),
-                        ),
-                      ),
-                      Flexible(
-                        child: Text(
-                          'Selecciona tu rol',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.blue,
+                  Form(
+                    key: _formKey,
+                    child: ListenableBuilder(
+                      listenable: _model,
+                      builder: (context, _) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          EmailField(controller: _emailController),
+                          const SizedBox(height: 16),
+                          PasswordField(controller: _passwordController),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: () =>
+                                  _open(const RecoverPasswordScreen()),
+                              child: const Text('Olvidé mi contraseña'),
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Contraseña',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.navy,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    key: const Key('password-field'),
-                    controller: _passwordController,
-                    obscureText: _obscurePassword,
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(
-                        Icons.lock_outline,
-                        color: AppColors.blue,
-                      ),
-                      suffixIcon: IconButton(
-                        onPressed: () => setState(
-                          () => _obscurePassword = !_obscurePassword,
-                        ),
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                          color: AppColors.blue,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {},
-                      child: const Text('Olvidé mi contraseña'),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  ElevatedButton(
-                    key: const Key('login-button'),
-                    onPressed: _enterApp,
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(62),
-                      backgroundColor: AppColors.blue,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                    ),
-                    child: const Text(
-                      'Ingresar',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                          RoleSelector(
+                            selected: _model.role,
+                            onSelected: _model.selectRole,
+                          ),
+                          if (_model.error != null) Text(_model.error!),
+                          const SizedBox(height: 6),
+                          PrimaryButton(
+                            key: const Key('login-button'),
+                            label: 'Ingresar',
+                            isLoading: _model.isLoading,
+                            onPressed: _submit,
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const SizedBox(height: 12),
                   OutlinedButton(
-                    onPressed: () {},
+                    onPressed: () => _open(const RegisterScreen()),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(58),
                       shape: RoundedRectangleBorder(
@@ -202,22 +148,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.lock_outline,
-                        size: 18,
-                        color: Color(0xFF52677A),
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Tus datos de salud están protegidos.',
-                          style: TextStyle(color: Color(0xFF52677A)),
-                        ),
-                      ),
-                    ],
+                  TextButton.icon(
+                    onPressed: () => showPrivacyNotice(context),
+                    icon: const Icon(Icons.lock_outline),
+                    label: const Text('Aviso de privacidad'),
                   ),
                 ],
               ),
