@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../features/ajustes/presentation/settings_screen.dart';
 import '../../features/medicamentos/presentation/medicines_screen.dart';
+import '../../features/tomas/data/demo_history_repository.dart';
+import '../../features/tomas/domain/toma.dart';
 import '../../features/tomas/presentation/history_screen.dart';
 import '../../features/tomas/presentation/home_screen.dart';
 import 'app_routes.dart';
 
 class MainShell extends StatefulWidget {
-  const MainShell({super.key, this.initialIndex = 0});
+  const MainShell({super.key, this.initialIndex = 0, this.historyRepository});
 
   final int initialIndex;
+  final HistoryRepository? historyRepository;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -17,11 +20,15 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   late int _selectedIndex;
+  late final HistoryRepository _historyRepository;
 
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex;
+    final now = DateTime.now();
+    _historyRepository =
+        widget.historyRepository ?? DemoHistoryRepository(now: now);
   }
 
   @override
@@ -29,11 +36,11 @@ class _MainShellState extends State<MainShell> {
     final pages = [
       const HomeScreen(),
       const MedicinesScreen(),
-      const HistoryScreen(),
+      HistoryScreen(repository: _historyRepository),
       SettingsScreen(
         onLogout: () {
-          Navigator.of(context)
-              .pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+          final navigator = Navigator.of(context);
+          navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
         },
       ),
     ];

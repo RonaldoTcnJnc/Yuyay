@@ -41,8 +41,10 @@ void main() {
       find.byKey(const Key('password-field')),
       'clave-demo-123',
     );
+    final loginButton = find.byKey(const Key('login-button'));
+    await tester.ensureVisible(loginButton);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('login-button')));
+    await tester.tap(loginButton);
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -67,8 +69,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('Cerrar sesión'), 200);
-    await tester.tap(find.text('Cerrar sesión'));
+    final logoutButton = find.text('Cerrar sesión');
+    await tester.scrollUntilVisible(
+      logoutButton,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(logoutButton);
+    await tester.pumpAndSettle();
+    await tester.tap(logoutButton);
     await tester.pumpAndSettle();
     expect(find.byType(LoginScreen), findsOneWidget);
   });

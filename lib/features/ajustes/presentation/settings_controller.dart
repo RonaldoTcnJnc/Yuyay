@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/in_memory_settings_repository.dart';
+import '../../../core/config/app_dependencies.dart';
 import '../domain/accessibility_settings.dart';
 
 class SettingsController extends ChangeNotifier {
@@ -30,4 +30,6 @@ class SettingsController extends ChangeNotifier {
 }
 
 /// Instancia compartida por `main.dart` y la pantalla de Ajustes.
-final settingsController = SettingsController(InMemorySettingsRepository());
+final settingsController = SettingsController(
+  AppDependencies.settingsRepository(),
+);

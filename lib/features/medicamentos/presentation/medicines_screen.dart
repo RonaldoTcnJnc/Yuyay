@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/page_header.dart';
+import '../domain/medicine.dart';
+
+export '../domain/medicine.dart';
 
 class MedicinesScreen extends StatelessWidget {
   const MedicinesScreen({super.key, this.medicines});
@@ -200,20 +203,4 @@ class MedicineCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class Medicine {
-  const Medicine({
-    required this.name,
-    required this.dose,
-    required this.schedule,
-    required this.active,
-    this.inactive = false,
-  });
-
-  final String name;
-  final String dose;
-  final String schedule;
-  final bool active;
-  final bool inactive;
 }

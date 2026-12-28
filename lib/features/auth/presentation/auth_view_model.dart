@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/demo_auth_repository.dart';
+import '../../../core/config/app_dependencies.dart';
 import '../domain/auth_repository.dart';
 import '../domain/user_role.dart';
 
 class AuthViewModel extends ChangeNotifier {
-  AuthViewModel([this._repository = const DemoAuthRepository()]);
+  AuthViewModel([AuthRepository? repository])
+    : _repository = repository ?? AppDependencies.authRepository();
 
   final AuthRepository _repository;
 
