@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/routing/app_routes.dart';
 import 'core/theme/app_theme.dart';
+import 'features/ajustes/presentation/app_text_scale.dart';
 
 void main() {
   runApp(const YuyayApp());
@@ -16,6 +17,7 @@ class YuyayApp extends StatelessWidget {
       title: 'Yuyay',
       debugShowCheckedModeBanner: false,
       theme: buildYuyayTheme(),
+      builder: (context, child) => AppTextScale(child: child!),
       initialRoute: AppRoutes.login,
       routes: buildAppRoutes(),
     );

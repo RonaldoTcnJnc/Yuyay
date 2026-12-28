@@ -32,9 +32,8 @@ class _MainShellState extends State<MainShell> {
       const HistoryScreen(),
       SettingsScreen(
         onLogout: () {
-          Navigator.of(
-            context,
-          ).pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+          Navigator.of(context)
+              .pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
         },
       ),
     ];
