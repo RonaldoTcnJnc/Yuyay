@@ -126,7 +126,6 @@ class HomeScreen extends StatelessWidget {
 
 class _NextDoseCard extends StatelessWidget {
   const _NextDoseCard({
-    super.key,
     required this.doseName,
     required this.doseDetails,
     required this.doseTime,
@@ -214,7 +213,7 @@ class _NextDoseCard extends StatelessWidget {
 }
 
 class _AdherenceCard extends StatelessWidget {
-  const _AdherenceCard({super.key, required this.adherencePercent});
+  const _AdherenceCard({required this.adherencePercent});
 
   final double adherencePercent;
 
@@ -282,7 +281,6 @@ class _AdherenceCard extends StatelessWidget {
 
 class _NextAppointmentCard extends StatelessWidget {
   const _NextAppointmentCard({
-    super.key,
     required this.appointmentName,
     required this.appointmentDate,
     required this.appointmentReminder,
