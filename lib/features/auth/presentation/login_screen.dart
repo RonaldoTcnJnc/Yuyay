@@ -84,7 +84,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Text(
                     'Tu salud, siempre presente',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, color: Color(0xFF52677A)),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 34),
                   const Text(
