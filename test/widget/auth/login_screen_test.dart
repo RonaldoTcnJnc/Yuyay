@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yuyay/core/routing/app_routes.dart';
 import 'package:yuyay/features/auth/presentation/login_screen.dart';
 
 void main() {
@@ -15,6 +16,12 @@ void main() {
           child: child!,
         ),
         home: const LoginScreen(),
+        routes: {
+          AppRoutes.register: buildAppRoutes()[AppRoutes.register]!,
+          AppRoutes.recoverPassword:
+              buildAppRoutes()[AppRoutes.recoverPassword]!,
+          AppRoutes.home: buildAppRoutes()[AppRoutes.home]!,
+        },
       ),
     );
   }
