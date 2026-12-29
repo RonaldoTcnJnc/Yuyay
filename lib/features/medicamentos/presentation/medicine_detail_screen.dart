@@ -14,6 +14,41 @@ class MedicineDetailScreen extends StatelessWidget {
   final Medicine medicine;
   final MedicineRepository repository;
 
+  Future<void> _deactivate(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: const Text('¿Desactivar medicamento?'),
+        content: const Text(
+          'Dejará de estar activo, pero su historial se conservará.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: const Text('Sí, desactivar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await repository.deactivate(medicine.id);
+    if (context.mounted) Navigator.of(context).pop();
+  }
+
+  void _edit(BuildContext context) {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            AddMedicineScreen(medicine: medicine, repository: repository),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -34,16 +69,18 @@ class MedicineDetailScreen extends StatelessWidget {
             ),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.of(context).pushReplacement(
-              MaterialPageRoute<void>(
-                builder: (_) => AddMedicineScreen(
-                  medicine: medicine,
-                  repository: repository,
-                ),
-              ),
-            ),
+            onPressed: () => _edit(context),
             child: const Text('Editar'),
           ),
+          const SizedBox(height: 12),
+          if (medicine.inactive)
+            const Text('Este medicamento está desactivado.')
+          else
+            OutlinedButton.icon(
+              onPressed: () => _deactivate(context),
+              icon: const Icon(Icons.block),
+              label: const Text('Desactivar'),
+            ),
         ],
       ),
     );
