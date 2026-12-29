@@ -1,16 +1,44 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/config/app_dependencies.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../domain/medicine.dart';
+import '../domain/medicine_repository.dart';
+import 'medicine_detail_screen.dart';
+import 'medicine_view_model.dart';
 
 export '../domain/medicine.dart';
 
-class MedicinesScreen extends StatelessWidget {
-  const MedicinesScreen({super.key, this.medicines});
+class MedicinesScreen extends StatefulWidget {
+  const MedicinesScreen({super.key, this.repository});
 
-  final List<Medicine>? medicines;
+  final MedicineRepository? repository;
+
+  @override
+  State<MedicinesScreen> createState() => _MedicinesScreenState();
+}
+
+class _MedicinesScreenState extends State<MedicinesScreen> {
+  late final MedicineRepository _repository =
+      widget.repository ?? AppDependencies.medicineRepository;
+  late final MedicineViewModel _model = MedicineViewModel(_repository);
+
+  @override
+  void dispose() {
+    _model.dispose();
+    super.dispose();
+  }
+
+  void _openDetail(Medicine medicine) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            MedicineDetailScreen(medicine: medicine, repository: _repository),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,82 +46,90 @@ class MedicinesScreen extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 470),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
-            children: [
-              const PageHeader(
-                eyebrow: 'TU TRATAMIENTO',
-                title: 'Medicinas',
-                action: CircleAvatar(
-                  radius: 23,
-                  backgroundColor: Color(0xFFE9EFF5),
-                  child: Icon(Icons.edit_outlined, color: AppColors.blue),
-                ),
-              ),
-              const SizedBox(height: 18),
-              if (medicines == null || medicines!.isEmpty) ...[
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFBECBE0)),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.medication_outlined, color: Color(0xFF52677A)),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Aún no hay medicamentos',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.navy,
-                              ),
-                            ),
-                            Text(
-                              'Cuando agregues uno, aparecerá aquí.',
-                              style: TextStyle(color: Color(0xFF52677A)),
-                            ),
-                          ],
-                        ),
+          child: ListenableBuilder(
+            listenable: _model,
+            builder: (context, _) => ListView(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
+              children: [
+                const PageHeader(eyebrow: 'TU TRATAMIENTO', title: 'Medicinas'),
+                const SizedBox(height: 18),
+                if (_model.medicines.isEmpty)
+                  const _EmptyState()
+                else
+                  for (final medicine in _model.medicines) ...[
+                    GestureDetector(
+                      onTap: () => _openDetail(medicine),
+                      child: MedicineCard(
+                        name: medicine.name,
+                        dose: medicine.dose,
+                        schedule:
+                            'Cada ${medicine.frequencyHours} h · '
+                            '${medicine.schedule}',
+                        active: medicine.active,
+                        inactive: medicine.inactive,
                       ),
-                    ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).pushNamed(AppRoutes.addMedicine);
+                    },
+                    icon: const Icon(Icons.add),
+                    label: const Text('Agregar'),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(150, 58),
+                    ),
                   ),
                 ),
-              ] else ...[
-                for (var medicine in medicines!) ...[
-                  MedicineCard(
-                    name: medicine.name,
-                    dose: medicine.dose,
-                    schedule: medicine.schedule,
-                    active: medicine.active,
-                    inactive: medicine.inactive,
-                  ),
-                  const SizedBox(height: 12),
-                ],
               ],
-              Align(
-                alignment: Alignment.centerRight,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).pushNamed(AppRoutes.addMedicine);
-                  },
-                  icon: const Icon(Icons.add),
-                  label: const Text('Agregar'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.blue,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(150, 58),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.medication_outlined, color: AppColors.textSecondary),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Aún no hay medicamentos',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.navy,
+                  ),
+                ),
+                Text(
+                  'Cuando agregues uno, aparecerá aquí.',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -117,12 +153,14 @@ class MedicineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final statusColor = inactive ? AppColors.red : AppColors.greenDark;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE3E8ED)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -135,7 +173,7 @@ class MedicineCard extends StatelessWidget {
             ),
             child: const Icon(
               Icons.medication_outlined,
-              color: Colors.white,
+              color: AppColors.surface,
               size: 28,
             ),
           ),
@@ -164,7 +202,7 @@ class MedicineCard extends StatelessWidget {
                   schedule,
                   style: const TextStyle(
                     fontSize: 15,
-                    color: Color(0xFF52677A),
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -175,29 +213,25 @@ class MedicineCard extends StatelessWidget {
                           ? Icons.warning_amber_rounded
                           : Icons.check_circle_outline,
                       size: 17,
-                      color: inactive ? AppColors.red : AppColors.green,
+                      color: statusColor,
                     ),
                     const SizedBox(width: 5),
-                    Text(
-                      inactive
-                          ? 'Recordatorio inactivo'
-                          : 'Recordatorio activo',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: inactive ? AppColors.red : AppColors.green,
+                    Flexible(
+                      child: Text(
+                        inactive
+                            ? 'Recordatorio inactivo'
+                            : 'Recordatorio activo',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: statusColor,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ],
             ),
-          ),
-          Switch(
-            value: active,
-            onChanged: (_) {},
-            activeThumbColor: Colors.white,
-            activeTrackColor: AppColors.green,
           ),
         ],
       ),
