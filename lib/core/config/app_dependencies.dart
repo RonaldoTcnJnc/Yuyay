@@ -1,3 +1,6 @@
+import '../../features/ajustes/data/tts_speech_service.dart';
+import '../../features/ajustes/domain/speech_service.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/ajustes/data/preferences_settings_repository.dart';
@@ -14,6 +17,8 @@ abstract final class AppDependencies {
   static final MedicineRepository medicineRepository =
       InMemoryMedicineRepository();
   static SharedPreferences? preferences;
+
+  static SpeechService speechService() => TtsSpeechService();
 
   static SettingsRepository settingsRepository() {
     final prefs = preferences;
