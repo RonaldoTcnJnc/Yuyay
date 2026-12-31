@@ -1,3 +1,6 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../features/ajustes/data/preferences_settings_repository.dart';
 import '../../features/ajustes/data/in_memory_settings_repository.dart';
 import '../../features/ajustes/domain/accessibility_settings.dart';
 import '../../features/auth/data/demo_auth_repository.dart';
@@ -10,8 +13,14 @@ import '../../features/medicamentos/domain/medicine_repository.dart';
 abstract final class AppDependencies {
   static final MedicineRepository medicineRepository =
       InMemoryMedicineRepository();
-  static SettingsRepository settingsRepository() =>
-      InMemorySettingsRepository();
+  static SharedPreferences? preferences;
+
+  static SettingsRepository settingsRepository() {
+    final prefs = preferences;
+    return prefs == null
+        ? InMemorySettingsRepository()
+        : PreferencesSettingsRepository(prefs);
+  }
 
   static AuthRepository authRepository() => const DemoAuthRepository();
 }

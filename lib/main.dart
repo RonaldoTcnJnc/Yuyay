@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/config/app_dependencies.dart';
 import 'core/routing/app_routes.dart';
 import 'core/theme/app_theme.dart';
 import 'features/ajustes/presentation/app_text_scale.dart';
 import 'features/auth/presentation/login_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  AppDependencies.preferences = await SharedPreferences.getInstance();
   runApp(const YuyayApp());
 }
 
