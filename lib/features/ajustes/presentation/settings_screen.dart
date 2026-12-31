@@ -2,13 +2,26 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/page_header.dart';
+import '../../../core/config/app_dependencies.dart';
+import '../../medicamentos/domain/medicine_repository.dart';
 import '../domain/accessibility_settings.dart';
+import '../domain/daily_summary.dart';
+import '../domain/speech_service.dart';
 import 'settings_controller.dart';
 
 const _speedLabels = ['Lenta', 'Normal', 'Rápida'];
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({required this.onLogout, this.controller, super.key});
+  const SettingsScreen({
+    required this.onLogout,
+    this.controller,
+    this.speech,
+    this.medicines,
+    super.key,
+  });
+
+  final SpeechService? speech;
+  final MedicineRepository? medicines;
 
   final VoidCallback onLogout;
   final SettingsController? controller;
@@ -55,13 +68,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('La voz estará disponible pronto.'),
-                        ),
-                      );
-                    },
+                    onPressed: () => _readSummary(context, model),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(56),
                     ),
@@ -116,6 +123,26 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _readSummary(
+    BuildContext context,
+    SettingsController model,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final items = await (medicines ?? AppDependencies.medicineRepository)
+          .watchAll()
+          .first;
+      await (speech ?? AppDependencies.speechService()).speak(
+        buildDailySummary(items),
+        model.settings.voiceSpeed,
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('No se pudo reproducir la voz.')),
+      );
+    }
   }
 
   Widget _languageTile(
