@@ -14,18 +14,31 @@ void main() {
     expect(app, isNotNull);
     final auth = FirebaseAuth.instanceFor(app: app!);
     final store = FirebaseFirestore.instanceFor(app: app);
+    // Evitar reutilizar o eliminar una cuenta que ya existía en el dispositivo.
+    if (auth.currentUser != null) {
+      fail('La prueba requiere una instalación sin sesión activa.');
+    }
     final user = (await auth.signInAnonymously()).user!;
     final document = store.collection('connectionChecks').doc(user.uid);
     const server = GetOptions(source: Source.server);
+    var created = false;
     try {
       await document.set({'check': 'S1-T03'});
+      created = true;
       expect((await document.get(server)).data(), {'check': 'S1-T03'});
       await document.delete();
+      created = false;
       expect((await document.get(server)).exists, isFalse);
     } finally {
-      await document.delete();
-      await user.delete();
-      await auth.signOut();
+      try {
+        if (created) await document.delete();
+      } finally {
+        try {
+          await user.delete();
+        } finally {
+          await auth.signOut();
+        }
+      }
     }
   });
 }
