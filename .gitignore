@@ -12,3 +12,7 @@ coverage/
 google-services.json
 *.jks
 *.keystore
+firebase-debug.log
+firestore-debug.log
+.firebase/
+firebase-options.local.json
