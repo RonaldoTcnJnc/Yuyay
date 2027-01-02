@@ -21,7 +21,7 @@ Sustituir el identificador por el que muestra `flutter devices`. En Android, Flu
 
 ## Proyecto de desarrollo
 
-Registrar `pe.edu.unsaac.yuyay` en el proyecto de desarrollo, crear Firestore y habilitar el acceso anónimo para la prueba. Revisar las reglas del proyecto antes de aplicar las de este repositorio. Estas reglas solo cubren la comprobación de conexión.
+El proyecto de desarrollo es [yuyay-unsaac-dev](https://console.firebase.google.com/project/yuyay-unsaac-dev/overview). La aplicación Android `pe.edu.unsaac.yuyay` está registrada. Authentication admite acceso anónimo y correo con contraseña. La base usa la edición Standard y la ubicación predeterminada `nam5`. Las reglas de la base de Firestore `(default)` permiten a cada usuario autenticado consultar, crear y eliminar únicamente su documento de comprobación. El inicio de sesión de la interfaz sigue en modo de demostración hasta HU01.
 
 Crear `firebase-options.local.json` en la raíz con los valores de configuración del cliente Android. El archivo está excluido de Git.
 
@@ -42,4 +42,10 @@ flutter run -d emulator-5554 --dart-define-from-file=firebase-options.local.json
 
 ## Evidencia local del 2 de enero de 2027
 
-En Android API 37 con `demo-yuyay`, la prueba de integración verificó la autenticación anónima, la escritura, la lectura desde el servidor y la eliminación del documento. El análisis de Flutter terminó sin incidencias y pasaron las 47 pruebas de la suite habitual. Queda pendiente repetir la comprobación en el proyecto de desarrollo de Yuyay.
+En Android API 37 con `demo-yuyay`, la prueba de integración verificó la autenticación anónima, la escritura, la lectura desde el servidor y la eliminación del documento. El análisis de Flutter terminó sin incidencias y pasaron las 47 pruebas de la suite habitual.
+
+## Evidencia en la nube del 2 de enero de 2027
+
+La prueba de integración se ejecutó en Android API 37 con `YUYAY_FIREBASE=development` y el proyecto `yuyay-unsaac-dev`. La sesión anónima creó un documento de prueba, comprobó su contenido mediante una lectura desde el servidor y verificó su ausencia tras eliminarlo. La prueba eliminó la cuenta temporal y cerró la sesión. Resultado de Flutter en 6 segundos, una prueba aprobada.
+
+Los archivos `android/app/google-services.json` y `firebase-options.local.json` permanecen fuera de Git.
